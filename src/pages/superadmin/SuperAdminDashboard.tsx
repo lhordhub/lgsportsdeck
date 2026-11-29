@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase'
 import type { Profile } from '../../context/auth-context'
 import CreateAdminForm from '../../components/CreateAdminForm'
 import DashboardHeader from '../../components/DashboardHeader'
+import RevenueSection from '../../components/RevenueSection'
 
 export default function SuperAdminDashboard() {
   const [accounts, setAccounts] = useState<Profile[]>([])
@@ -132,6 +133,7 @@ export default function SuperAdminDashboard() {
             </div>
           ))}
         </div>
+        <RevenueSection />
 
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <section>

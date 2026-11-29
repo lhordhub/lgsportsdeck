@@ -1,7 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Lock, User } from 'lucide-react'
+import {
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  User,
+  XCircle,
+} from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import BrandLogo from '../components/BrandLogo'
 
@@ -28,6 +36,8 @@ function GoogleIcon() {
   )
 }
 
+type UsernameStatus = 'idle' | 'invalid' | 'checking' | 'available' | 'taken'
+
 export default function Register() {
   const navigate = useNavigate()
   const [username, setUsername] = useState('')
@@ -35,14 +45,47 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [checked, setChecked] = useState<{
+    name: string
+    available: boolean
+  } | null>(null)
+
+  const name = username.trim().toLowerCase()
+  const validFormat = /^[a-z0-9_]{3,20}$/.test(name)
+
+  useEffect(() => {
+    if (!validFormat) return
+    let cancelled = false
+    const timer = setTimeout(() => {
+      supabase
+        .rpc('username_available', { p_username: name })
+        .then(({ data }) => {
+          if (!cancelled) setChecked({ name, available: data === true })
+        })
+    }, 400)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [name, validFormat])
+
+  let status: UsernameStatus = 'idle'
+  if (name !== '') {
+    if (!validFormat) status = 'invalid'
+    else if (checked?.name !== name) status = 'checking'
+    else status = checked.available ? 'available' : 'taken'
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
 
-    const name = username.trim().toLowerCase()
-    if (!/^[a-z0-9_]{3,20}$/.test(name)) {
+    if (!validFormat) {
       setError('Username must be 3-20 characters: letters, numbers, underscore')
+      return
+    }
+    if (status === 'taken') {
+      setError('That username is already taken')
       return
     }
     if (password.length < 8) {
@@ -97,6 +140,13 @@ export default function Register() {
     if (googleError) setError(googleError.message)
   }
 
+  const borderClass =
+    status === 'taken' || status === 'invalid'
+      ? 'border-red-300 focus:border-red-500 focus:ring-red-500/15'
+      : status === 'available'
+        ? 'border-emerald-300 focus:border-emerald-500 focus:ring-emerald-500/15'
+        : 'border-slate-200 focus:border-orange-500 focus:ring-orange-500/15'
+
   return (
     <div className="bg-court relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10">
       <div className="pointer-events-none absolute -right-16 top-16 h-56 w-56 animate-float rounded-full bg-brand-gradient opacity-80 shadow-glow" />
@@ -128,9 +178,36 @@ export default function Register() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
-                className="w-full rounded-xl border border-slate-200 bg-cream-50 py-3 pl-11 pr-3 outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15"
+                autoComplete="username"
+                className={`w-full rounded-xl border bg-cream-50 py-3 pl-11 pr-11 outline-none transition focus:ring-4 ${borderClass}`}
               />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2">
+                {status === 'checking' && (
+                  <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
+                )}
+                {status === 'available' && (
+                  <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                )}
+                {(status === 'taken' || status === 'invalid') && (
+                  <XCircle className="h-5 w-5 text-red-500" />
+                )}
+              </span>
             </div>
+            {status === 'invalid' && (
+              <p className="mt-1 text-xs text-red-600">
+                Use 3-20 characters: letters, numbers, underscore
+              </p>
+            )}
+            {status === 'taken' && (
+              <p className="mt-1 text-xs text-red-600">
+                That username is already taken
+              </p>
+            )}
+            {status === 'available' && (
+              <p className="mt-1 text-xs text-emerald-600">
+                Username is available
+              </p>
+            )}
           </label>
 
           <label className="mt-4 block text-sm font-medium text-navy-800">
@@ -143,6 +220,7 @@ export default function Register() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={8}
+                autoComplete="new-password"
                 className="w-full rounded-xl border border-slate-200 bg-cream-50 py-3 pl-11 pr-11 outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15"
               />
               <button
@@ -168,7 +246,7 @@ export default function Register() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || status === 'taken'}
             className="bg-brand-gradient shadow-glow mt-6 w-full rounded-xl py-3 font-display text-base font-bold text-navy-900 transition hover:-translate-y-0.5 hover:brightness-105 disabled:opacity-60"
           >
             {loading ? 'Creating account...' : 'Create account'}

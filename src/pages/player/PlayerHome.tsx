@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CalendarCheck, Clock, MapPin } from 'lucide-react'
+import { CalendarCheck, CalendarDays, Clock, MapPin } from 'lucide-react'
 import DashboardHeader from '../../components/DashboardHeader'
 import { useAuth } from '../../context/useAuth'
 
@@ -12,7 +12,7 @@ const cards: {
 }[] = [
   {
     title: 'Courts',
-    text: 'Browse courts, reserve, or join open play.',
+    text: 'Browse courts and rent one.',
     icon: MapPin,
     tone: 'bg-gold-400/20 text-gold-600',
     to: '/player/courts',
@@ -23,6 +23,13 @@ const cards: {
     icon: Clock,
     tone: 'bg-orange-500/15 text-orange-600',
     to: '/player/open-play',
+  },
+  {
+    title: 'Calendar',
+    text: 'See reserved and open play times.',
+    icon: CalendarDays,
+    tone: 'bg-emerald-500/15 text-emerald-600',
+    to: '/player/calendar',
   },
   {
     title: 'My rentals',
@@ -55,7 +62,7 @@ export default function PlayerHome() {
           </div>
         </section>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cards.map(({ title, text, icon: Icon, tone, to }) => {
             const content = (
               <>
