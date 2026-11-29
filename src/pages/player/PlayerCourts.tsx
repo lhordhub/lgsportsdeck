@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Building2, Sun, Users } from 'lucide-react'
+import { Building2, Sun, Users } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import type { Court } from '../../types/court'
 import DashboardHeader from '../../components/DashboardHeader'
+import BackLink from '../../components/BackLink'
+
 
 function formatPeso(value: number) {
   return `₱${Number(value).toLocaleString('en-PH', {
@@ -35,13 +37,7 @@ export default function PlayerCourts() {
       <DashboardHeader />
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <Link
-          to="/player"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-orange-600"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to dashboard
-        </Link>
+        <BackLink to="/player" />
 
         <div className="mt-4 animate-fade-up">
           <h1 className="text-3xl font-extrabold text-navy-900">

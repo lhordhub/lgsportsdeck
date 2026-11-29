@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, Clock, ImageUp, Timer } from 'lucide-react'
+import { Clock, ImageUp, Timer } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
 import { useAuth } from '../../context/useAuth'
 import DashboardHeader from '../../components/DashboardHeader'
 import OpenPlayRequests from '../../components/OpenPlayRequests'
+import BackLink from '../../components/BackLink'
 
 type Status =
   | 'awaiting_payment'
@@ -331,13 +331,7 @@ export default function MyRentals() {
       <DashboardHeader />
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <Link
-          to="/player"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-orange-600"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to dashboard
-        </Link>
+        <BackLink to="/player" />
 
         <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <div className="animate-fade-up">

@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, CalendarRange, Coins, Receipt } from 'lucide-react'
+import {
+  CalendarClock,
+  CalendarDays,
+  CalendarRange,
+  Coins,
+  Receipt,
+} from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { DonutCard, DonutChart } from './DonutChart'
+import RevenueCharts from './RevenueCharts'
 
 interface RevenueSummary {
   today_total: number
+  week_total: number
   month_total: number
   all_total: number
   rental_total: number
@@ -19,6 +28,12 @@ function formatPeso(value: number) {
   })}`
 }
 
+function formatCompact(value: number) {
+  if (value >= 1_000_000) return `₱${(value / 1_000_000).toFixed(1)}M`
+  if (value >= 1_000) return `₱${(value / 1_000).toFixed(1)}K`
+  return `₱${Math.round(value)}`
+}
+
 export default function RevenueSection() {
   const [summary, setSummary] = useState<RevenueSummary | null>(null)
   const [loading, setLoading] = useState(true)
@@ -27,19 +42,24 @@ export default function RevenueSection() {
   useEffect(() => {
     supabase.rpc('get_revenue_summary').then(({ data, error: rpcError }) => {
       if (rpcError) setError(rpcError.message)
-      const row = (data as RevenueSummary[] | null)?.[0] ?? null
-      setSummary(row)
+      setSummary((data as RevenueSummary[] | null)?.[0] ?? null)
       setLoading(false)
     })
   }, [])
 
-  const cards = summary
+  const periods = summary
     ? [
         {
           label: 'Today',
           value: summary.today_total,
           icon: CalendarDays,
           tone: 'bg-gold-400/20 text-gold-600',
+        },
+        {
+          label: 'This week',
+          value: summary.week_total,
+          icon: CalendarClock,
+          tone: 'bg-navy-900/10 text-navy-800',
         },
         {
           label: 'This month',
@@ -56,33 +76,6 @@ export default function RevenueSection() {
       ]
     : []
 
-  const total =
-    summary === null
-      ? 0
-      : Number(summary.rental_total) +
-        Number(summary.open_play_total) +
-        Number(summary.paddle_total)
-
-  const breakdown = summary
-    ? [
-        {
-          label: 'Court rentals',
-          value: Number(summary.rental_total),
-          bar: 'bg-gold-500',
-        },
-        {
-          label: 'Open play',
-          value: Number(summary.open_play_total),
-          bar: 'bg-orange-500',
-        },
-        {
-          label: 'Paddle rentals',
-          value: Number(summary.paddle_total),
-          bar: 'bg-navy-700',
-        },
-      ]
-    : []
-
   return (
     <section className="mt-8">
       <div className="flex flex-wrap items-end justify-between gap-2">
@@ -90,7 +83,8 @@ export default function RevenueSection() {
           Revenue <span className="text-brand-gradient">overview</span>
         </h2>
         <p className="text-xs text-slate-400">
-          Counts approved payments only. Dates use the approval time.
+          Counts approved payments only. Dates use the approval time. Weeks run
+          Monday to Sunday.
         </p>
       </div>
 
@@ -103,22 +97,54 @@ export default function RevenueSection() {
       {loading ? (
         <p className="mt-4 text-slate-500">Loading...</p>
       ) : summary ? (
-        <>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            {cards.map(({ label, value, icon: Icon, tone }) => (
+        <div className="mt-4 grid gap-4 lg:grid-cols-5">
+          <div className="lg:col-span-3">
+            <DonutCard
+              title="Revenue breakdown"
+              subtitle={`${summary.approved_count} approved transactions`}
+              icon={Receipt}
+              tone="bg-gold-400/20 text-gold-600"
+            >
+              <DonutChart
+                segments={[
+                  {
+                    label: 'Court rentals',
+                    value: Number(summary.rental_total),
+                    color: '#F5B301',
+                  },
+                  {
+                    label: 'Open play',
+                    value: Number(summary.open_play_total),
+                    color: '#FF6B1A',
+                  },
+                  {
+                    label: 'Paddle rentals',
+                    value: Number(summary.paddle_total),
+                    color: '#1A2A4A',
+                  },
+                ]}
+                centerValue={formatCompact(Number(summary.all_total))}
+                centerLabel="All time"
+                formatValue={formatPeso}
+              />
+            </DonutCard>
+          </div>
+
+          <div className="grid gap-3 lg:col-span-2">
+            {periods.map(({ label, value, icon: Icon, tone }) => (
               <div
                 key={label}
-                className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-5 shadow-sm"
+                className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-4 shadow-sm"
               >
                 <div className="flex items-center gap-4">
                   <span
-                    className={`flex h-12 w-12 items-center justify-center rounded-xl ${tone}`}
+                    className={`flex h-11 w-11 items-center justify-center rounded-xl ${tone}`}
                   >
-                    <Icon className="h-6 w-6" />
+                    <Icon className="h-5 w-5" />
                   </span>
                   <div>
                     <p className="text-sm text-slate-500">{label}</p>
-                    <p className="font-display text-2xl font-bold text-navy-900">
+                    <p className="font-display text-xl font-bold text-navy-900">
                       {formatPeso(value)}
                     </p>
                   </div>
@@ -126,45 +152,10 @@ export default function RevenueSection() {
               </div>
             ))}
           </div>
-
-          <div className="mt-4 animate-fade-up rounded-2xl border border-cream-200 bg-white p-5 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="flex items-center gap-2 text-sm font-semibold text-navy-900">
-                <Receipt className="h-4 w-4 text-orange-500" />
-                Revenue breakdown
-              </p>
-              <p className="text-sm text-slate-500">
-                {summary.approved_count} approved transactions
-              </p>
-            </div>
-
-            <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-cream-200">
-              {total > 0 &&
-                breakdown.map((item) => (
-                  <div
-                    key={item.label}
-                    className={item.bar}
-                    style={{ width: `${(item.value / total) * 100}%` }}
-                  />
-                ))}
-            </div>
-
-            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-              {breakdown.map((item) => (
-                <li key={item.label} className="flex items-center gap-3">
-                  <span className={`h-3 w-3 rounded-full ${item.bar}`} />
-                  <div>
-                    <p className="text-xs text-slate-500">{item.label}</p>
-                    <p className="text-sm font-semibold text-navy-900">
-                      {formatPeso(item.value)}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </>
+        </div>
       ) : null}
+
+      <RevenueCharts />
     </section>
   )
 }

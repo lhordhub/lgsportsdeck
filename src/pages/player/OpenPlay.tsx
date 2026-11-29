@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, Clock, Users, Wallet } from 'lucide-react'
+import { Clock, Users, Wallet } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
 import { formatMinutes } from '../../lib/schedule'
 import type { ScheduleBlock } from '../../lib/schedule'
 import DashboardHeader from '../../components/DashboardHeader'
+import BackLink from '../../components/BackLink'
 
 interface Availability {
   free_courts: number
@@ -169,13 +169,7 @@ export default function OpenPlay() {
       <DashboardHeader />
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <Link
-          to="/player"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-orange-600"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to dashboard
-        </Link>
+        <BackLink to="/player" />
 
         <div className="mt-4 animate-fade-up">
           <h1 className="text-3xl font-extrabold text-navy-900">

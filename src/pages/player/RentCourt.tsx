@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Clock, Wallet } from 'lucide-react'
+import { useParams } from 'react-router-dom'
+import { CalendarDays, Clock, Wallet } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { formatMinutes } from '../../lib/schedule'
 import type { ScheduleBlock } from '../../lib/schedule'
 import type { Court } from '../../types/court'
 import DashboardHeader from '../../components/DashboardHeader'
+import { BadmintonIcon, PickleballIcon } from '../../components/SportIcons'
+import BackLink from '../../components/BackLink'
 
 interface BusyTime {
   start_at: string
@@ -191,13 +193,7 @@ export default function RentCourt() {
       <DashboardHeader />
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <Link
-          to="/player/courts"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-orange-600"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to courts
-        </Link>
+       <BackLink to="/player/courts" label="Back to courts" />
 
         {!courtLoaded ? (
           <p className="mt-8 text-slate-500">Loading...</p>
@@ -271,15 +267,17 @@ export default function RentCourt() {
                   <button
                     type="button"
                     onClick={() => setSport('pickleball')}
-                    className={choiceClass(sport === 'pickleball')}
+                    className={`${choiceClass(sport === 'pickleball')} flex items-center justify-center gap-2`}
                   >
+                    <PickleballIcon className="h-5 w-5" />
                     Pickleball
                   </button>
                   <button
                     type="button"
                     onClick={() => setSport('badminton')}
-                    className={choiceClass(sport === 'badminton')}
+                    className={`${choiceClass(sport === 'badminton')} flex items-center justify-center gap-2`}
                   >
+                    <BadmintonIcon className="h-5 w-5" />
                     Badminton
                   </button>
                 </div>

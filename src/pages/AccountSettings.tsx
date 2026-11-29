@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, AtSign, Lock, UserRound } from 'lucide-react'
+import { AtSign, Lock, UserRound } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
 import { supabase } from '../lib/supabase'
 import DashboardHeader from '../components/DashboardHeader'
 import ChangePasswordForm from '../components/ChangePasswordForm'
 import LinkGoogleSection from '../components/LinkGoogleSection'
 import PasskeySection from '../components/PasskeySection'
+import BackLink from '../components/BackLink'
 
 export default function AccountSettings() {
   const { profile, refreshProfile } = useAuth()
@@ -64,13 +64,7 @@ export default function AccountSettings() {
       <DashboardHeader />
 
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-        <Link
-          to={backPath}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-orange-600"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to dashboard
-        </Link>
+        <BackLink to={backPath} />
 
         <div className="mt-4 animate-fade-up">
           <h1 className="text-3xl font-extrabold text-navy-900">

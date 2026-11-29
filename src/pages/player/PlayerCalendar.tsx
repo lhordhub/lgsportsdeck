@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import {
-  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -13,6 +11,7 @@ import { useAuth } from '../../context/useAuth'
 import { formatMinutes } from '../../lib/schedule'
 import type { ScheduleBlock } from '../../lib/schedule'
 import DashboardHeader from '../../components/DashboardHeader'
+import BackLink from '../../components/BackLink'
 
 interface CalendarEvent {
   kind: 'rental' | 'open_play'
@@ -122,13 +121,7 @@ export default function PlayerCalendar() {
       <DashboardHeader />
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <Link
-          to={backPath}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-orange-600"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to dashboard
-        </Link>
+        <BackLink to={backPath} />
 
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div className="animate-fade-up">

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, CalendarClock, Plus, Tag } from 'lucide-react'
+import { CalendarClock, Plus, Tag } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { dayNames, dayOrder } from '../../lib/schedule'
 import type { AppSettings, ScheduleBlock } from '../../lib/schedule'
 import DashboardHeader from '../../components/DashboardHeader'
 import ScheduleBlockRow from '../../components/ScheduleBlockRow'
+import BackLink from '../../components/BackLink'
 
 export default function ScheduleSettings() {
   const [blocks, setBlocks] = useState<ScheduleBlock[]>([])
@@ -125,13 +125,7 @@ export default function ScheduleSettings() {
       <DashboardHeader />
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <Link
-          to="/admin"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-orange-600"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to dashboard
-        </Link>
+        <BackLink to="/admin" />
 
         <div className="mt-4 animate-fade-up">
           <h1 className="text-3xl font-extrabold text-navy-900">

@@ -51,23 +51,23 @@ export default function Login() {
     setError(null)
     setLoading(true)
 
-    const { data: email, error: lookupError } = await supabase.rpc(
-      'get_email_by_username',
-      { p_username: username.trim() },
+    const { data, error: loginError } = await supabase.functions.invoke(
+      'username-login',
+      { body: { username: username.trim(), password } },
     )
 
-    if (lookupError || !email) {
+    if (loginError || !data?.access_token || !data?.refresh_token) {
       setError('Invalid username or password')
       setLoading(false)
       return
     }
 
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
+    const { error: sessionError } = await supabase.auth.setSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
     })
 
-    if (signInError) {
+    if (sessionError) {
       setError('Invalid username or password')
       setLoading(false)
       return
@@ -137,11 +137,12 @@ export default function Login() {
     }
   }
 
-    return (
+  return (
     <div className="bg-court relative flex min-h-screen overflow-hidden lg:bg-none">
       <div className="pointer-events-none absolute -right-16 top-16 h-56 w-56 animate-float rounded-full bg-brand-gradient opacity-80 shadow-glow lg:hidden" />
       <div className="pointer-events-none absolute bottom-16 left-10 h-16 w-16 animate-bounce-ball rounded-full bg-gold-400/80 lg:hidden" />
       <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 animate-spin-slow rounded-full border-4 border-dashed border-white/10 lg:hidden" />
+
       <aside className="bg-court relative hidden flex-1 flex-col justify-between overflow-hidden p-12 lg:flex">
         <BrandLogo size="lg" />
 

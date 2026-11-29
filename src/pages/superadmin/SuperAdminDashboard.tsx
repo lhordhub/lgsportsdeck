@@ -1,12 +1,34 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ShieldCheck, Trash2, Trophy, UserCog, Users } from 'lucide-react'
+import { Crown, Trash2, Users } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
+import { useNow } from '../../lib/useNow'
+import { useAuth } from '../../context/useAuth'
 import type { Profile } from '../../context/auth-context'
 import CreateAdminForm from '../../components/CreateAdminForm'
 import DashboardHeader from '../../components/DashboardHeader'
+import ActivityCard from '../../components/ActivityCard'
 import RevenueSection from '../../components/RevenueSection'
+import { DonutCard, DonutChart } from '../../components/DonutChart'
+import { PickleballBall, Shuttlecock } from '../../components/SportIcons'
+
+function greetingFor(now: number) {
+  if (now === 0) return 'Welcome'
+  const hour =
+    Number(
+      new Date(now).toLocaleString('en-US', {
+        timeZone: 'Asia/Manila',
+        hour: 'numeric',
+        hour12: false,
+      }),
+    ) % 24
+  if (hour < 12) return 'Good morning'
+  if (hour < 18) return 'Good afternoon'
+  return 'Good evening'
+}
 
 export default function SuperAdminDashboard() {
+  const { profile } = useAuth()
+  const now = useNow()
   const [accounts, setAccounts] = useState<Profile[]>([])
   const [playerCount, setPlayerCount] = useState(0)
   const [loadingList, setLoadingList] = useState(true)
@@ -70,69 +92,72 @@ export default function SuperAdminDashboard() {
   const superAdminCount = accounts.filter((a) => a.role === 'superadmin').length
   const totalUsers = accounts.length + playerCount
 
-  const stats = [
-    {
-      label: 'Total users',
-      value: totalUsers,
-      icon: Users,
-      tone: 'bg-gold-400/20 text-gold-600',
-    },
-    {
-      label: 'Players',
-      value: playerCount,
-      icon: Trophy,
-      tone: 'bg-emerald-500/15 text-emerald-600',
-    },
-    {
-      label: 'Admins',
-      value: adminCount,
-      icon: UserCog,
-      tone: 'bg-orange-500/15 text-orange-600',
-    },
-    {
-      label: 'Super admins',
-      value: superAdminCount,
-      icon: ShieldCheck,
-      tone: 'bg-navy-900/10 text-navy-800',
-    },
-  ]
+  const todayLabel =
+    now > 0
+      ? new Date(now).toLocaleDateString('en-PH', {
+          timeZone: 'Asia/Manila',
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric',
+        })
+      : ''
 
   return (
     <div className="min-h-screen bg-cream-100">
       <DashboardHeader />
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="animate-fade-up">
-          <h1 className="text-3xl font-extrabold text-navy-900">
-            Super Admin <span className="text-brand-gradient">Dashboard</span>
-          </h1>
-          <p className="mt-1 text-slate-500">
-            Manage who can run the courts.
-          </p>
+        <section className="animate-fade-up relative rounded-3xl border border-cream-200 bg-white p-6 shadow-sm sm:p-8">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
+            <div className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-gold-400/30 blur-2xl" />
+          </div>
+
+          <div className="pointer-events-none absolute -right-3 -top-5 z-10 flex items-start sm:-right-6 sm:-top-8">
+            <Shuttlecock className="animate-float -mr-3 mt-4 h-16 w-16 rotate-25 drop-shadow-xl sm:-mr-5 sm:mt-6 sm:h-28 sm:w-28" />
+            <PickleballBall className="animate-bounce-ball h-14 w-14 drop-shadow-xl sm:h-24 sm:w-24" />
+          </div>
+
+          <div className="relative pr-24 sm:pr-56">
+            <span className="inline-flex items-center gap-2 rounded-full bg-navy-900 px-3 py-1 text-xs font-semibold text-gold-400">
+              <Crown className="h-3 w-3" />
+              Super Admin
+            </span>
+            <h1 className="mt-3 text-3xl font-extrabold text-navy-900 sm:text-4xl">
+              {greetingFor(now)},{' '}
+              <span className="text-brand-gradient">{profile?.username}</span>
+            </h1>
+            <p className="mt-1 text-slate-500">
+              {todayLabel || 'Manage accounts and track revenue.'}
+            </p>
+          </div>
+        </section>
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <DonutCard
+            title="Users"
+            subtitle="Everyone on LG Sports Deck"
+            icon={Users}
+            tone="bg-gold-400/20 text-gold-600"
+          >
+            <DonutChart
+              segments={[
+                { label: 'Players', value: playerCount, color: '#F5B301' },
+                { label: 'Admins', value: adminCount, color: '#FF6B1A' },
+                {
+                  label: 'Super admins',
+                  value: superAdminCount,
+                  color: '#1A2A4A',
+                },
+              ]}
+              centerValue={String(totalUsers)}
+              centerLabel="Total users"
+            />
+          </DonutCard>
+
+          <ActivityCard />
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map(({ label, value, icon: Icon, tone }) => (
-            <div
-              key={label}
-              className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-5 shadow-sm"
-            >
-              <div className="flex items-center gap-4">
-                <span
-                  className={`flex h-12 w-12 items-center justify-center rounded-xl ${tone}`}
-                >
-                  <Icon className="h-6 w-6" />
-                </span>
-                <div>
-                  <p className="text-sm text-slate-500">{label}</p>
-                  <p className="font-display text-2xl font-bold text-navy-900">
-                    {value}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
         <RevenueSection />
 
         <div className="mt-8 grid gap-8 lg:grid-cols-2">

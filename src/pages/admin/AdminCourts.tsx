@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import {
-  ArrowLeft,
   Building2,
   Pencil,
   Plus,
@@ -12,6 +10,7 @@ import { supabase } from '../../lib/supabase'
 import type { Court } from '../../types/court'
 import DashboardHeader from '../../components/DashboardHeader'
 import CourtForm from '../../components/CourtForm'
+import BackLink from '../../components/BackLink'
 
 function formatPeso(value: number) {
   return `₱${Number(value).toLocaleString('en-PH', {
@@ -94,13 +93,7 @@ export default function AdminCourts() {
       <DashboardHeader />
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <Link
-          to="/admin"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-orange-600"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to dashboard
-        </Link>
+        <BackLink to="/admin" />
 
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
           <div className="animate-fade-up">

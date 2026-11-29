@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowLeft, ImageUp, QrCode, Wallet } from 'lucide-react'
+import { ImageUp, QrCode, Wallet } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import DashboardHeader from '../../components/DashboardHeader'
+import BackLink from '../../components/BackLink'
 
 interface PaymentSettingsRow {
   gcash_number: string | null
@@ -125,13 +125,7 @@ export default function PaymentSettings() {
       <DashboardHeader />
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <Link
-          to="/admin"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-orange-600"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to dashboard
-        </Link>
+        <BackLink to="/admin" />
 
         <div className="mt-4 animate-fade-up">
           <h1 className="text-3xl font-extrabold text-navy-900">

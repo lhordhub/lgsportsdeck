@@ -25,6 +25,7 @@
   --animate-bounce-ball: bounce-ball 1.4s ease-in-out infinite;
   --animate-float: float 4s ease-in-out infinite;
   --animate-spin-slow: spin 14s linear infinite;
+  --animate-ring: spin 5s linear infinite;
 
   @keyframes fade-up {
     from {
@@ -92,4 +93,16 @@ h1, h2, h3 {
 
 .shadow-glow {
   box-shadow: 0 10px 30px -8px rgba(255, 107, 26, 0.45);
+}
+
+.logo-ring {
+  background: conic-gradient(
+    from 0deg,
+    #ffd75e,
+    #ff6b1a,
+    #ffffff,
+    #f5b301,
+    #ff8a47,
+    #ffd75e
+  );
 }
