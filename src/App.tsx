@@ -7,6 +7,15 @@ import AdminDashboard from './pages/admin/AdminDashboard'
 import PlayerHome from './pages/player/PlayerHome'
 import AccountSettings from './pages/AccountSettings'
 import Register from './pages/Register'
+import AdminCourts from './pages/admin/AdminCourts'
+import PaymentSettings from './pages/admin/PaymentSettings'
+import PlayerCourts from './pages/player/PlayerCourts'
+import ScheduleSettings from './pages/admin/ScheduleSettings'
+import RentCourt from './pages/player/RentCourt'
+import MyRentals from './pages/player/MyRentals'
+import AdminBookings from './pages/admin/AdminBookings'
+import OpenPlay from './pages/player/OpenPlay'
+import AdminOpenPlay from './pages/admin/AdminOpenPlay'
 
 export default function App() {
   return (
@@ -31,10 +40,82 @@ export default function App() {
         }
       />
       <Route
+        path="/admin/courts"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
+            <AdminCourts />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/payment-settings"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
+            <PaymentSettings />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/schedule"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
+            <ScheduleSettings />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/bookings"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
+            <AdminBookings />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/open-play"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
+            <AdminOpenPlay />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/player"
         element={
           <ProtectedRoute allowedRoles={['player', 'admin', 'superadmin']}>
             <PlayerHome />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/player/courts"
+        element={
+          <ProtectedRoute allowedRoles={['player', 'admin', 'superadmin']}>
+            <PlayerCourts />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/player/rent/:courtId"
+        element={
+          <ProtectedRoute allowedRoles={['player', 'admin', 'superadmin']}>
+            <RentCourt />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/player/rentals"
+        element={
+          <ProtectedRoute allowedRoles={['player', 'admin', 'superadmin']}>
+            <MyRentals />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/player/open-play"
+        element={
+          <ProtectedRoute allowedRoles={['player', 'admin', 'superadmin']}>
+            <OpenPlay />
           </ProtectedRoute>
         }
       />

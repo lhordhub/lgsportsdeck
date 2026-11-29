@@ -1,25 +1,35 @@
+import { Link } from 'react-router-dom'
 import { CalendarCheck, Clock, MapPin } from 'lucide-react'
 import DashboardHeader from '../../components/DashboardHeader'
 import { useAuth } from '../../context/useAuth'
 
-const cards = [
+const cards: {
+  title: string
+  text: string
+  icon: typeof MapPin
+  tone: string
+  to?: string
+}[] = [
   {
     title: 'Courts',
-    text: 'Browse all available courts.',
+    text: 'Browse courts, reserve, or join open play.',
     icon: MapPin,
     tone: 'bg-gold-400/20 text-gold-600',
+    to: '/player/courts',
   },
   {
-    title: 'Availability',
-    text: 'See open time slots at a glance.',
+    title: 'Open play',
+    text: 'Join a session and pay per player.',
     icon: Clock,
     tone: 'bg-orange-500/15 text-orange-600',
+    to: '/player/open-play',
   },
   {
-    title: 'My games',
-    text: 'Track your upcoming games.',
+    title: 'My rentals',
+    text: 'Track your rentals and payments.',
     icon: CalendarCheck,
     tone: 'bg-navy-900/10 text-navy-800',
+    to: '/player/rentals',
   },
 ]
 
@@ -46,23 +56,39 @@ export default function PlayerHome() {
         </section>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-3">
-          {cards.map(({ title, text, icon: Icon, tone }) => (
-            <div
-              key={title}
-              className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-            >
-              <span
-                className={`flex h-12 w-12 items-center justify-center rounded-xl ${tone}`}
-              >
-                <Icon className="h-6 w-6" />
-              </span>
-              <h2 className="mt-4 text-lg font-bold text-navy-900">{title}</h2>
-              <p className="mt-1 text-sm text-slate-500">{text}</p>
-              <span className="mt-3 inline-block rounded-full bg-cream-200 px-3 py-1 text-xs font-semibold text-orange-600">
-                Coming soon
-              </span>
-            </div>
-          ))}
+          {cards.map(({ title, text, icon: Icon, tone, to }) => {
+            const content = (
+              <>
+                <span
+                  className={`flex h-12 w-12 items-center justify-center rounded-xl ${tone}`}
+                >
+                  <Icon className="h-6 w-6" />
+                </span>
+                <h2 className="mt-4 text-lg font-bold text-navy-900">
+                  {title}
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">{text}</p>
+                {!to && (
+                  <span className="mt-3 inline-block rounded-full bg-cream-200 px-3 py-1 text-xs font-semibold text-orange-600">
+                    Coming soon
+                  </span>
+                )}
+              </>
+            )
+
+            const cardClass =
+              'animate-fade-up block rounded-2xl border border-cream-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg'
+
+            return to ? (
+              <Link key={title} to={to} className={cardClass}>
+                {content}
+              </Link>
+            ) : (
+              <div key={title} className={cardClass}>
+                {content}
+              </div>
+            )
+          })}
         </div>
       </main>
     </div>
