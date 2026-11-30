@@ -47,7 +47,7 @@ export default function ChangePasswordForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-6 max-w-md animate-fade-up rounded-2xl border border-cream-200 bg-white p-6 shadow-sm"
+          className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-6 shadow-sm"
     >
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500/15 text-orange-600">

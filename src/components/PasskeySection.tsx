@@ -92,7 +92,7 @@ export default function PasskeySection() {
   }
 
   return (
-    <section className="mt-6 mb-10 max-w-md animate-fade-up rounded-2xl border border-cream-200 bg-white p-6 shadow-sm">
+    <section className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-6 shadow-sm">
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900/10 text-navy-800">
           <Fingerprint className="h-5 w-5" />

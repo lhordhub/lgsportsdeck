@@ -30,7 +30,7 @@ export default function LinkGoogleSection() {
   }
 
   return (
-    <section className="mt-6 max-w-md animate-fade-up rounded-2xl border border-cream-200 bg-white p-6 shadow-sm">
+    <section className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-6 shadow-sm">
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold-400/20 text-gold-600">
           <Link2 className="h-5 w-5" />
