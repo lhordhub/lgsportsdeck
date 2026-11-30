@@ -2,6 +2,7 @@ import { Navigate } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { useAuth } from '../context/useAuth'
 import type { Role } from '../context/auth-context'
+import LoadingScreen from './LoadingScreen'
 
 interface ProtectedRouteProps {
   allowedRoles: Role[]
@@ -15,11 +16,7 @@ export default function ProtectedRoute({
   const { session, profile, loading } = useAuth()
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <p className="text-slate-600">Loading...</p>
-      </div>
-    )
+    return <LoadingScreen message="Loading..." />
   }
 
   if (!session || !profile) {

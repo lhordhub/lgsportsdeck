@@ -18,6 +18,7 @@ import { useNow } from '../../lib/useNow'
 import { useAuth } from '../../context/useAuth'
 import DashboardHeader from '../../components/DashboardHeader'
 import { PickleballBall, Shuttlecock } from '../../components/SportIcons'
+import LiveClock from '../../components/LiveClock'
 
 interface CourtRow {
   id: string
@@ -333,6 +334,9 @@ export default function AdminDashboard() {
             <p className="mt-1 text-slate-500">
               {todayLabel || 'Here is what is happening at the courts.'}
             </p>
+            <div className="mt-3">
+              <LiveClock />
+            </div>
           </div>
         </section>
 

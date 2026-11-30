@@ -9,6 +9,7 @@ import {
 import { supabase } from '../lib/supabase'
 import { DonutCard, DonutChart } from './DonutChart'
 import RevenueCharts from './RevenueCharts'
+import SportRevenueCard from './SportRevenueCard'
 
 interface RevenueSummary {
   today_total: number
@@ -156,6 +157,10 @@ export default function RevenueSection() {
       ) : null}
 
       <RevenueCharts />
+
+      <div className="mt-6">
+        <SportRevenueCard />
+      </div>
     </section>
   )
 }

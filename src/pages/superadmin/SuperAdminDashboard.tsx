@@ -10,6 +10,7 @@ import ActivityCard from '../../components/ActivityCard'
 import RevenueSection from '../../components/RevenueSection'
 import { DonutCard, DonutChart } from '../../components/DonutChart'
 import { PickleballBall, Shuttlecock } from '../../components/SportIcons'
+import LiveClock from '../../components/LiveClock'
 
 function greetingFor(now: number) {
   if (now === 0) return 'Welcome'
@@ -130,6 +131,9 @@ export default function SuperAdminDashboard() {
             <p className="mt-1 text-slate-500">
               {todayLabel || 'Manage accounts and track revenue.'}
             </p>
+            <div className="mt-3">
+              <LiveClock />
+            </div>
           </div>
         </section>
 

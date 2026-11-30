@@ -16,6 +16,7 @@ import { useNow } from '../../lib/useNow'
 import { useAuth } from '../../context/useAuth'
 import DashboardHeader from '../../components/DashboardHeader'
 import { PickleballBall, Shuttlecock } from '../../components/SportIcons'
+import LiveClock from '../../components/LiveClock'
 
 interface NextGame {
   title: string
@@ -348,6 +349,9 @@ export default function PlayerHome() {
             <p className="mt-1 text-slate-500">
               {todayLabel || 'Find a court and get your next game going.'}
             </p>
+            <div className="mt-3">
+              <LiveClock />
+            </div>
           </div>
         </section>
 

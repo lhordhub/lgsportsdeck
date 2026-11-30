@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
+import LoadingScreen from '../components/LoadingScreen'
 
 export default function AuthCallback() {
   const { session, profile, loading } = useAuth()
@@ -19,9 +20,5 @@ export default function AuthCallback() {
     else navigate('/player', { replace: true })
   }, [session, profile, loading, navigate])
 
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-emerald-600">
-      <p className="text-lg font-semibold text-white">Signing you in...</p>
-    </div>
-  )
+  return <LoadingScreen message="Signing you in..." />
 }
