@@ -10,7 +10,7 @@ import {
   User,
   XCircle,
 } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { setRememberMe, supabase } from '../lib/supabase'
 import BrandLogo from '../components/BrandLogo'
 
 function GoogleIcon() {
@@ -115,7 +115,7 @@ export default function Register() {
       setLoading(false)
       return
     }
-
+    setRememberMe(true)
     const { error: signInError } = await supabase.auth.signInWithPassword({
       email: `${name}@lgsportsdeck.com`,
       password,
@@ -133,6 +133,7 @@ export default function Register() {
 
   async function handleGoogleSignUp() {
     setError(null)
+    setRememberMe(true)
     const { error: googleError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/auth/callback` },
@@ -155,7 +156,7 @@ export default function Register() {
 
       <div className="relative z-10 w-full max-w-md animate-fade-up">
         <div className="mb-8 flex justify-center">
-          <BrandLogo />
+          <BrandLogo size="md" showAddress />
         </div>
 
         <form

@@ -1,29 +1,45 @@
-import AuthCallback from './pages/AuthCallback'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Login from './pages/Login'
+import Register from './pages/Register'
+import AuthCallback from './pages/AuthCallback'
+import AccountSettings from './pages/AccountSettings'
 import ProtectedRoute from './components/ProtectedRoute'
+import PublicOnlyRoute from './components/PublicOnlyRoute'
 import SuperAdminDashboard from './pages/superadmin/SuperAdminDashboard'
 import AdminDashboard from './pages/admin/AdminDashboard'
-import PlayerHome from './pages/player/PlayerHome'
-import AccountSettings from './pages/AccountSettings'
-import Register from './pages/Register'
 import AdminCourts from './pages/admin/AdminCourts'
 import PaymentSettings from './pages/admin/PaymentSettings'
-import PlayerCourts from './pages/player/PlayerCourts'
 import ScheduleSettings from './pages/admin/ScheduleSettings'
+import AdminBookings from './pages/admin/AdminBookings'
+import AdminOpenPlay from './pages/admin/AdminOpenPlay'
+import PlayerHome from './pages/player/PlayerHome'
+import PlayerCourts from './pages/player/PlayerCourts'
 import RentCourt from './pages/player/RentCourt'
 import MyRentals from './pages/player/MyRentals'
-import AdminBookings from './pages/admin/AdminBookings'
 import OpenPlay from './pages/player/OpenPlay'
-import AdminOpenPlay from './pages/admin/AdminOpenPlay'
 import PlayerCalendar from './pages/player/PlayerCalendar'
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+      <Route
+        path="/login"
+        element={
+          <PublicOnlyRoute>
+            <Login />
+          </PublicOnlyRoute>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <PublicOnlyRoute>
+            <Register />
+          </PublicOnlyRoute>
+        }
+      />
       <Route path="/auth/callback" element={<AuthCallback />} />
+
       <Route
         path="/superadmin"
         element={
@@ -32,6 +48,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/admin"
         element={
@@ -80,6 +97,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/player"
         element={
@@ -128,6 +146,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/settings"
         element={
@@ -136,6 +155,7 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )

@@ -12,7 +12,9 @@ import {
   Trophy,
   User,
 } from 'lucide-react'
-import { supabase } from '../lib/supabase'
+import { setRememberMe, supabase } from '../lib/supabase'
+import { homePathFor } from '../lib/roles'
+import type { Role } from '../context/auth-context'
 import BrandLogo from '../components/BrandLogo'
 
 function GoogleIcon() {
@@ -43,6 +45,7 @@ export default function Login() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [remember, setRemember] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
@@ -50,6 +53,7 @@ export default function Login() {
     e.preventDefault()
     setError(null)
     setLoading(true)
+    setRememberMe(remember)
 
     const { data, error: loginError } = await supabase.functions.invoke(
       'username-login',
@@ -81,14 +85,12 @@ export default function Login() {
       .single()
 
     setLoading(false)
-
-    if (profileData?.role === 'superadmin') navigate('/superadmin')
-    else if (profileData?.role === 'admin') navigate('/admin')
-    else navigate('/player')
+    navigate(homePathFor((profileData?.role as Role | undefined) ?? 'player'))
   }
 
   async function handleGoogleSignIn() {
     setError(null)
+    setRememberMe(remember)
     const { error: googleError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/auth/callback` },
@@ -99,6 +101,7 @@ export default function Login() {
   async function handleFingerprintSignIn() {
     setError(null)
     setLoading(true)
+    setRememberMe(remember)
 
     try {
       const { data: start, error: startError } =
@@ -144,7 +147,7 @@ export default function Login() {
       <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 animate-spin-slow rounded-full border-4 border-dashed border-white/10 lg:hidden" />
 
       <aside className="bg-court relative hidden flex-1 flex-col justify-between overflow-hidden p-12 lg:flex">
-        <BrandLogo size="lg" />
+        <BrandLogo size="lg" showAddress />
 
         <div className="relative z-10 max-w-md animate-fade-up">
           <h2 className="text-5xl font-extrabold leading-tight text-white">
@@ -189,7 +192,7 @@ export default function Login() {
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-10 lg:bg-cream-100">
         <div className="w-full max-w-md animate-fade-up">
           <div className="mb-8 flex justify-center lg:hidden">
-            <BrandLogo />
+            <BrandLogo size="md" showAddress />
           </div>
 
           <form
@@ -212,6 +215,7 @@ export default function Login() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
+                  autoComplete="username"
                   className="w-full rounded-xl border border-slate-200 bg-cream-50 py-3 pl-11 pr-3 outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15"
                 />
               </div>
@@ -226,6 +230,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
+                  autoComplete="current-password"
                   className="w-full rounded-xl border border-slate-200 bg-cream-50 py-3 pl-11 pr-11 outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15"
                 />
                 <button
@@ -242,6 +247,19 @@ export default function Login() {
                 </button>
               </div>
             </label>
+
+            <label className="mt-4 flex cursor-pointer items-center gap-3 text-sm font-medium text-navy-800">
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="h-4 w-4 accent-orange-500"
+              />
+              Keep me signed in
+            </label>
+            <p className="mt-1 text-xs text-slate-400">
+              Uncheck this on a shared computer.
+            </p>
 
             {error && (
               <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">

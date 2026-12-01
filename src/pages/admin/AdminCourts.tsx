@@ -11,6 +11,7 @@ import type { Court } from '../../types/court'
 import DashboardHeader from '../../components/DashboardHeader'
 import CourtForm from '../../components/CourtForm'
 import BackLink from '../../components/BackLink'
+import VenueLocationCard from '../../components/VenueLocationCard'
 
 function formatPeso(value: number) {
   return `₱${Number(value).toLocaleString('en-PH', {
@@ -211,6 +212,9 @@ export default function AdminCourts() {
             ))}
           </div>
         )}
+        <div className="mt-10">
+          <VenueLocationCard />
+        </div>
       </main>
 
       {formOpen && (

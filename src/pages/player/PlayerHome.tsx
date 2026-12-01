@@ -15,6 +15,7 @@ import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
 import { useAuth } from '../../context/useAuth'
 import DashboardHeader from '../../components/DashboardHeader'
+import PhotoTile from '../../components/PhotoTile'
 import { PickleballBall, Shuttlecock } from '../../components/SportIcons'
 import LiveClock from '../../components/LiveClock'
 
@@ -69,6 +70,7 @@ const tiles = [
     icon: CalendarPlus,
     to: '/player/courts',
     tone: 'bg-gold-400/20 text-gold-600',
+    image: '/tiles/rent.jpg',
   },
   {
     title: 'Open play',
@@ -76,6 +78,7 @@ const tiles = [
     icon: Clock,
     to: '/player/open-play',
     tone: 'bg-orange-500/15 text-orange-600',
+    image: '/tiles/open-play.jpg',
   },
   {
     title: 'Calendar',
@@ -83,6 +86,7 @@ const tiles = [
     icon: CalendarDays,
     to: '/player/calendar',
     tone: 'bg-emerald-500/15 text-emerald-600',
+    image: '/tiles/calendar.jpg',
   },
   {
     title: 'My rentals',
@@ -90,6 +94,7 @@ const tiles = [
     icon: Receipt,
     to: '/player/rentals',
     tone: 'bg-navy-900/10 text-navy-800',
+    image: '/tiles/rentals.jpg',
   },
 ]
 
@@ -501,23 +506,8 @@ export default function PlayerHome() {
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {tiles.map(({ title, text, icon: Icon, to, tone }) => (
-            <Link
-              key={title}
-              to={to}
-              className="animate-fade-up group block rounded-2xl border border-cream-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-orange-500/40 hover:shadow-lg"
-            >
-              <span
-                className={`flex h-12 w-12 items-center justify-center rounded-xl ${tone}`}
-              >
-                <Icon className="h-6 w-6" />
-              </span>
-              <h2 className="mt-4 flex items-center justify-between text-lg font-bold text-navy-900">
-                {title}
-                <ArrowRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-1 group-hover:text-orange-500" />
-              </h2>
-              <p className="mt-1 text-sm text-slate-500">{text}</p>
-            </Link>
+          {tiles.map((tile) => (
+            <PhotoTile key={tile.title} {...tile} />
           ))}
         </div>
       </main>

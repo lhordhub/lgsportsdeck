@@ -13,7 +13,7 @@ export default function LoadingScreen({ message }: LoadingScreenProps) {
       <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 animate-spin-slow rounded-full border-4 border-dashed border-white/10" />
 
       <div className="relative z-10 flex flex-col items-center gap-6">
-        <BrandLogo />
+        <BrandLogo size="md" showAddress />
         <PickleballBall className="h-16 w-16 animate-bounce-ball drop-shadow-xl" />
         <p className="font-display text-lg font-semibold text-white">
           {message}

@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import {
-  ArrowRight,
   CalendarClock,
   CalendarDays,
   ClipboardList,
@@ -15,6 +13,7 @@ import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
 import { useAuth } from '../../context/useAuth'
 import DashboardHeader from '../../components/DashboardHeader'
+import PhotoTile from '../../components/PhotoTile'
 import { PickleballBall, Shuttlecock } from '../../components/SportIcons'
 import LiveClock from '../../components/LiveClock'
 
@@ -48,6 +47,7 @@ interface Tile {
   icon: typeof LayoutGrid
   to: string
   tone: string
+  image: string
   badge?: BadgeKey
   urgent?: boolean
 }
@@ -63,6 +63,7 @@ const tiles: Tile[] = [
     icon: LayoutGrid,
     to: '/admin/courts',
     tone: 'bg-gold-400/20 text-gold-600',
+    image: '/tiles/rent.jpg',
   },
   {
     title: 'Schedule & pricing',
@@ -70,6 +71,7 @@ const tiles: Tile[] = [
     icon: CalendarClock,
     to: '/admin/schedule',
     tone: 'bg-orange-500/15 text-orange-600',
+    image: '/tiles/schedule.jpg',
   },
   {
     title: 'Rental bookings',
@@ -77,6 +79,7 @@ const tiles: Tile[] = [
     icon: ClipboardList,
     to: '/admin/bookings',
     tone: 'bg-navy-900/10 text-navy-800',
+    image: '/tiles/rentals.jpg',
     badge: 'bookings',
     urgent: true,
   },
@@ -86,6 +89,7 @@ const tiles: Tile[] = [
     icon: Users,
     to: '/admin/open-play',
     tone: 'bg-emerald-500/15 text-emerald-600',
+    image: '/tiles/open-play.jpg',
     badge: 'open',
     urgent: true,
   },
@@ -95,6 +99,7 @@ const tiles: Tile[] = [
     icon: CalendarDays,
     to: '/player/calendar',
     tone: 'bg-gold-400/20 text-gold-600',
+    image: '/tiles/calendar.jpg',
     badge: 'calendar',
   },
   {
@@ -103,6 +108,7 @@ const tiles: Tile[] = [
     icon: Wallet,
     to: '/admin/payment-settings',
     tone: 'bg-orange-500/15 text-orange-600',
+    image: '/tiles/payment.jpg',
   },
 ]
 
@@ -218,32 +224,6 @@ function courtStatus(
       : 'bg-emerald-50 text-emerald-700',
     live: false,
   }
-}
-
-function NotificationBadge({
-  count,
-  urgent,
-}: {
-  count: number
-  urgent: boolean
-}) {
-  return (
-    <span
-      className="absolute -right-2.5 -top-2.5 z-10 flex h-7 min-w-7 items-center justify-center"
-      aria-label={`${count} new`}
-    >
-      {urgent && (
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-40" />
-      )}
-      <span
-        className={`relative flex h-7 min-w-7 items-center justify-center rounded-full border-2 border-white px-1.5 text-xs font-bold shadow-lg ${
-          urgent ? 'bg-red-500 text-white' : 'bg-navy-900 text-gold-400'
-        }`}
-      >
-        {count > 99 ? '99+' : count}
-      </span>
-    </span>
-  )
 }
 
 export default function AdminDashboard() {
@@ -371,7 +351,7 @@ export default function AdminDashboard() {
         </section>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-5">
-          <section className="animate-fade-up rounded-3xl border border-cream-200 bg-white p-6 shadow-sm lg:col-span-2">
+          <section className="animate-fade-up rounded-3xl border border-cream-200 bg-white p-6 shadow-sm lg:col-span-2 lg:self-start">
             <h2 className="flex items-center gap-2 text-lg font-bold text-navy-900">
               <Clock className="h-5 w-5 text-orange-500" />
               Courts <span className="text-brand-gradient">right now</span>
@@ -425,32 +405,14 @@ export default function AdminDashboard() {
           </section>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-3">
-            {tiles.map(
-              ({ title, text, icon: Icon, to, tone, badge, urgent }) => {
-                const count = badge ? counts[badge] : 0
-                return (
-                  <Link
-                    key={title}
-                    to={to}
-                    className="animate-fade-up group relative block rounded-2xl border border-cream-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-orange-500/40 hover:shadow-lg"
-                  >
-                    {count > 0 && (
-                      <NotificationBadge count={count} urgent={urgent === true} />
-                    )}
-                    <span
-                      className={`flex h-12 w-12 items-center justify-center rounded-xl ${tone}`}
-                    >
-                      <Icon className="h-6 w-6" />
-                    </span>
-                    <h2 className="mt-4 flex items-center justify-between text-lg font-bold text-navy-900">
-                      {title}
-                      <ArrowRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-1 group-hover:text-orange-500" />
-                    </h2>
-                    <p className="mt-1 text-sm text-slate-500">{text}</p>
-                  </Link>
-                )
-              },
-            )}
+            {tiles.map(({ badge, urgent, ...tile }) => (
+              <PhotoTile
+                key={tile.title}
+                {...tile}
+                badge={badge ? counts[badge] : 0}
+                urgent={urgent === true}
+              />
+            ))}
           </div>
         </div>
       </main>
