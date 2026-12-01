@@ -10,6 +10,7 @@ export interface ScheduleBlock {
 
 export interface AppSettings {
   paddle_price: number
+  racket_price: number
   open_play_price: number
   open_play_max_two_courts: number
   open_play_max_one_court: number

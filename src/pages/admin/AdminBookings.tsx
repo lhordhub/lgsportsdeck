@@ -201,7 +201,7 @@ function BookingCard({
           <span className="font-semibold">{booking.hours}</span>
         </p>
         <p className="flex justify-between">
-          <span>Paddles</span>
+          <span>{booking.sport === 'badminton' ? 'Rackets' : 'Paddles'}</span>
           <span className="font-semibold">{booking.paddle_count}</span>
         </p>
         <p className="flex justify-between">

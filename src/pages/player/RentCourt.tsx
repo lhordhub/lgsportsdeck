@@ -7,8 +7,8 @@ import { formatMinutes } from '../../lib/schedule'
 import type { ScheduleBlock } from '../../lib/schedule'
 import type { Court } from '../../types/court'
 import DashboardHeader from '../../components/DashboardHeader'
-import { BadmintonIcon, PickleballIcon } from '../../components/SportIcons'
 import BackLink from '../../components/BackLink'
+import { BadmintonIcon, PickleballIcon } from '../../components/SportIcons'
 
 interface BusyTime {
   start_at: string
@@ -50,12 +50,13 @@ export default function RentCourt() {
   const [court, setCourt] = useState<Court | null>(null)
   const [courtLoaded, setCourtLoaded] = useState(false)
   const [paddlePrice, setPaddlePrice] = useState(0)
+  const [racketPrice, setRacketPrice] = useState(0)
 
   const [date, setDate] = useState(todayInManila())
   const [startTime, setStartTime] = useState('09:00')
   const [hours, setHours] = useState('1')
   const [sport, setSport] = useState<Sport>('pickleball')
-  const [paddles, setPaddles] = useState('0')
+  const [equipment, setEquipment] = useState('0')
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('gcash')
 
   const [blocks, setBlocks] = useState<ScheduleBlock[]>([])
@@ -74,11 +75,16 @@ export default function RentCourt() {
         .select('*')
         .eq('id', courtId ?? '')
         .maybeSingle(),
-      supabase.from('app_settings').select('paddle_price').eq('id', 1).single(),
+      supabase
+        .from('app_settings')
+        .select('paddle_price, racket_price')
+        .eq('id', 1)
+        .single(),
     ]).then(([courtResult, settingsResult]) => {
       if (cancelled) return
       setCourt((courtResult.data as Court | null) ?? null)
       setPaddlePrice(Number(settingsResult.data?.paddle_price ?? 0))
+      setRacketPrice(Number(settingsResult.data?.racket_price ?? 0))
       setCourtLoaded(true)
     })
     return () => {
@@ -117,15 +123,19 @@ export default function RentCourt() {
     }
   }, [courtId, date])
 
+  const isBadminton = sport === 'badminton'
+  const equipmentName = isBadminton ? 'Rackets' : 'Paddles'
+  const equipmentPrice = isBadminton ? racketPrice : paddlePrice
+
   const hoursNum = Number(hours)
-  const paddlesNum = Number(paddles)
+  const equipmentNum = Number(equipment)
   const hoursValid = Number.isInteger(hoursNum) && hoursNum >= 1
-  const paddlesValid = Number.isInteger(paddlesNum) && paddlesNum >= 0
+  const equipmentValid = Number.isInteger(equipmentNum) && equipmentNum >= 0
   const startMs = new Date(`${date}T${startTime}:00+08:00`).getTime()
   const endMs = startMs + hoursNum * 60 * 60 * 1000
   const total =
-    court && hoursValid && paddlesValid
-      ? court.reserve_rate * hoursNum + paddlesNum * paddlePrice
+    court && hoursValid && equipmentValid
+      ? court.reserve_rate * hoursNum + equipmentNum * equipmentPrice
       : 0
 
   const dayStartMs = new Date(`${date}T00:00:00+08:00`).getTime()
@@ -145,8 +155,8 @@ export default function RentCourt() {
       setError('Hours must be a whole number of at least 1')
       return
     }
-    if (!paddlesValid) {
-      setError('Paddles must be a whole number, 0 or more')
+    if (!equipmentValid) {
+      setError(`${equipmentName} must be a whole number, 0 or more`)
       return
     }
     if (isPast(startMs)) {
@@ -162,7 +172,7 @@ export default function RentCourt() {
       hours: hoursNum,
       payment_method: paymentMethod,
       sport,
-      paddle_count: paddlesNum,
+      paddle_count: equipmentNum,
     })
     setSubmitting(false)
 
@@ -193,7 +203,7 @@ export default function RentCourt() {
       <DashboardHeader />
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-       <BackLink to="/player/courts" label="Back to courts" />
+        <BackLink to="/player/courts" label="Back to courts" />
 
         {!courtLoaded ? (
           <p className="mt-8 text-slate-500">Loading...</p>
@@ -284,13 +294,13 @@ export default function RentCourt() {
                 </div>
 
                 <label className="mt-5 block text-sm font-medium text-navy-800">
-                  Paddles to rent ({formatPeso(paddlePrice)} each)
+                  {equipmentName} to rent ({formatPeso(equipmentPrice)} each)
                   <input
                     type="number"
                     min="0"
                     step="1"
-                    value={paddles}
-                    onChange={(e) => setPaddles(e.target.value)}
+                    value={equipment}
+                    onChange={(e) => setEquipment(e.target.value)}
                     className={inputClass}
                   />
                 </label>

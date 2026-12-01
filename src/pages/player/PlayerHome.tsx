@@ -111,6 +111,15 @@ function formatDate(iso: string) {
   })
 }
 
+function formatShortDay(iso: string) {
+  return new Date(iso).toLocaleDateString('en-PH', {
+    timeZone: 'Asia/Manila',
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  })
+}
+
 function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString('en-PH', {
     timeZone: 'Asia/Manila',
@@ -125,6 +134,12 @@ function formatDuration(value: number) {
   const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0')
   const s = String(total % 60).padStart(2, '0')
   return `${h}:${m}:${s}`
+}
+
+function dayKey(value: number) {
+  return new Date(value).toLocaleDateString('en-CA', {
+    timeZone: 'Asia/Manila',
+  })
 }
 
 function greetingFor(now: number) {
@@ -190,13 +205,22 @@ function courtStatus(
       e.court_name === court.name &&
       ms(e.start_at) > now,
   )
+
+  let detail = 'No upcoming rentals'
+  if (nextRental) {
+    detail =
+      dayKey(ms(nextRental.start_at)) === dayKey(now)
+        ? `Next rental ${formatTime(nextRental.start_at)}`
+        : `Next rental ${formatShortDay(nextRental.start_at)}, ${formatTime(nextRental.start_at)}`
+  }
+
   return {
     label: 'Free',
-    detail: nextRental
-      ? `Next rental ${formatTime(nextRental.start_at)}`
-      : 'No more rentals today',
-    dot: 'bg-emerald-500',
-    chip: 'bg-emerald-50 text-emerald-700',
+    detail,
+    dot: nextRental ? 'bg-yellow-400' : 'bg-emerald-500',
+    chip: nextRental
+      ? 'bg-yellow-100 text-yellow-700'
+      : 'bg-emerald-50 text-emerald-700',
     live: false,
   }
 }
@@ -327,13 +351,13 @@ export default function PlayerHome() {
       <DashboardHeader />
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-                <section className="animate-fade-up relative rounded-3xl border border-cream-200 bg-white p-6 shadow-sm sm:p-8">
+        <section className="animate-fade-up relative rounded-3xl border border-cream-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
             <div className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-gold-400/30 blur-2xl" />
           </div>
 
           <div className="pointer-events-none absolute -right-3 -top-5 z-10 flex items-start sm:-right-6 sm:-top-8">
-                        <Shuttlecock className="animate-float -mr-3 mt-4 h-16 w-16 rotate-25 drop-shadow-xl sm:-mr-5 sm:mt-6 sm:h-28 sm:w-28" />
+            <Shuttlecock className="animate-float -mr-3 mt-4 h-16 w-16 rotate-25 drop-shadow-xl sm:-mr-5 sm:mt-6 sm:h-28 sm:w-28" />
             <PickleballBall className="animate-bounce-ball h-14 w-14 drop-shadow-xl sm:h-24 sm:w-24" />
           </div>
 

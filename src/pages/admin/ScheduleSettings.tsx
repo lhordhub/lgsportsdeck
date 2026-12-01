@@ -5,13 +5,14 @@ import { supabase } from '../../lib/supabase'
 import { dayNames, dayOrder } from '../../lib/schedule'
 import type { AppSettings, ScheduleBlock } from '../../lib/schedule'
 import DashboardHeader from '../../components/DashboardHeader'
-import ScheduleBlockRow from '../../components/ScheduleBlockRow'
 import BackLink from '../../components/BackLink'
+import ScheduleBlockRow from '../../components/ScheduleBlockRow'
 
 export default function ScheduleSettings() {
   const [blocks, setBlocks] = useState<ScheduleBlock[]>([])
   const [activeDay, setActiveDay] = useState(1)
   const [paddlePrice, setPaddlePrice] = useState('')
+  const [racketPrice, setRacketPrice] = useState('')
   const [openPlayPrice, setOpenPlayPrice] = useState('')
   const [maxTwo, setMaxTwo] = useState('')
   const [maxOne, setMaxOne] = useState('')
@@ -34,6 +35,7 @@ export default function ScheduleSettings() {
     const s = settingsResult.data as AppSettings | null
     if (s) {
       setPaddlePrice(String(s.paddle_price))
+      setRacketPrice(String(s.racket_price))
       setOpenPlayPrice(String(s.open_play_price))
       setMaxTwo(String(s.open_play_max_two_courts))
       setMaxOne(String(s.open_play_max_one_court))
@@ -52,12 +54,17 @@ export default function ScheduleSettings() {
     setSuccess(null)
 
     const paddle = Number(paddlePrice)
+    const racket = Number(racketPrice)
     const openPlay = Number(openPlayPrice)
     const two = Number(maxTwo)
     const one = Number(maxOne)
 
     if (Number.isNaN(paddle) || paddle < 0) {
       setError('Paddle price must be a valid amount')
+      return
+    }
+    if (Number.isNaN(racket) || racket < 0) {
+      setError('Racket price must be a valid amount')
       return
     }
     if (Number.isNaN(openPlay) || openPlay < 0) {
@@ -74,6 +81,7 @@ export default function ScheduleSettings() {
       .from('app_settings')
       .update({
         paddle_price: paddle,
+        racket_price: racket,
         open_play_price: openPlay,
         open_play_max_two_courts: two,
         open_play_max_one_court: one,
@@ -232,13 +240,26 @@ export default function ScheduleSettings() {
               </div>
 
               <label className="mt-5 block text-sm font-medium text-navy-800">
-                Paddle price (₱ per paddle)
+                Paddle price (₱ per paddle, pickleball)
                 <input
                   type="number"
                   min="0"
                   step="0.01"
                   value={paddlePrice}
                   onChange={(e) => setPaddlePrice(e.target.value)}
+                  required
+                  className={inputClass}
+                />
+              </label>
+
+              <label className="mt-4 block text-sm font-medium text-navy-800">
+                Racket price (₱ per racket, badminton)
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={racketPrice}
+                  onChange={(e) => setRacketPrice(e.target.value)}
                   required
                   className={inputClass}
                 />

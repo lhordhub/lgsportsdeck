@@ -198,7 +198,7 @@ function RentalCard({
           <span className="font-semibold">{rental.hours}</span>
         </p>
         <p className="flex justify-between">
-          <span>Paddles</span>
+          <span>{rental.sport === 'badminton' ? 'Rackets' : 'Paddles'}</span>
           <span className="font-semibold">{rental.paddle_count}</span>
         </p>
         <p className="flex justify-between">
