@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { LogOut, Settings } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
 import BrandLogo from './BrandLogo'
+import Avatar from './Avatar'
 
 const roleLabels = {
   superadmin: 'Super Admin',
@@ -26,7 +27,6 @@ export default function DashboardHeader() {
         : '/player'
 
   const displayName = profile?.full_name ?? profile?.username ?? ''
-  const initial = displayName.charAt(0).toUpperCase()
 
   return (
     <header className="bg-court sticky top-0 z-20 border-b border-white/10">
@@ -37,9 +37,12 @@ export default function DashboardHeader() {
 
         <div className="flex items-center gap-2 sm:gap-4">
           <div className="hidden items-center gap-3 sm:flex">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-gradient font-display font-bold text-navy-900">
-              {initial}
-            </span>
+                        <Avatar
+              value={profile?.avatar}
+              name={displayName}
+              className="h-10 w-10"
+              textClassName="text-sm"
+            />
             <div className="leading-tight">
               <p className="text-sm font-semibold text-white">{displayName}</p>
               <p className="text-xs text-gold-300">

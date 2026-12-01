@@ -1,10 +1,5 @@
 import { useEffect, useState } from 'react'
-import {
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Users,
-} from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, Users } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
 import { useAuth } from '../../context/useAuth'
@@ -20,6 +15,11 @@ interface CalendarEvent {
   end_at: string
   players: number | null
   first_started: string | null
+}
+
+interface CourtRow {
+  id: string
+  name: string
 }
 
 const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000
@@ -73,6 +73,8 @@ export default function PlayerCalendar() {
   const [weekStart, setWeekStart] = useState(mondayOf(todayInManila()))
   const [blocks, setBlocks] = useState<ScheduleBlock[]>([])
   const [events, setEvents] = useState<CalendarEvent[]>([])
+  const [courts, setCourts] = useState<CourtRow[]>([])
+  const [courtId, setCourtId] = useState('all')
   const [loadedKey, setLoadedKey] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -82,6 +84,13 @@ export default function PlayerCalendar() {
       .select('id, day_of_week, start_minute, end_minute, block_type')
       .order('start_minute', { ascending: true })
       .then(({ data }) => setBlocks((data as ScheduleBlock[]) ?? []))
+
+    supabase
+      .from('courts')
+      .select('id, name')
+      .eq('is_active', true)
+      .order('created_at', { ascending: true })
+      .then(({ data }) => setCourts((data as CourtRow[]) ?? []))
   }, [])
 
   useEffect(() => {
@@ -116,6 +125,18 @@ export default function PlayerCalendar() {
         ? '/admin'
         : '/player'
 
+  const selectedIndex = courts.findIndex((c) => c.id === courtId)
+  const selectedCourt = selectedIndex >= 0 ? courts[selectedIndex] : null
+  const rentalOnlyCourt = selectedCourt !== null && selectedIndex >= 2
+  const courtOptions = [{ id: 'all', name: 'All courts' }, ...courts]
+
+  const visibleEvents = events.filter((event) => {
+    if (event.kind === 'rental') {
+      return !selectedCourt || event.court_name === selectedCourt.name
+    }
+    return !selectedCourt || selectedIndex < 2
+  })
+
   return (
     <div className="min-h-screen bg-cream-100">
       <DashboardHeader />
@@ -129,7 +150,9 @@ export default function PlayerCalendar() {
               Court <span className="text-brand-gradient">Calendar</span>
             </h1>
             <p className="mt-1 text-slate-500">
-              See reserved times and open play sessions.
+              {selectedCourt
+                ? `Showing ${selectedCourt.name}`
+                : 'See reserved times and open play sessions.'}
             </p>
           </div>
 
@@ -160,21 +183,33 @@ export default function PlayerCalendar() {
           </div>
         </div>
 
-        <p className="mt-3 font-display text-sm font-bold text-navy-900">
+        <div className="mt-5 flex flex-wrap gap-2">
+          {courtOptions.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => setCourtId(option.id)}
+              className={
+                courtId === option.id
+                  ? 'bg-brand-gradient rounded-full px-4 py-2 text-sm font-bold text-navy-900 shadow-glow'
+                  : 'rounded-full border border-cream-200 bg-white px-4 py-2 text-sm font-medium text-navy-800 transition hover:border-orange-500'
+              }
+            >
+              {option.name}
+            </button>
+          ))}
+        </div>
+
+        {rentalOnlyCourt && (
+          <p className="mt-3 rounded-xl bg-cream-200/60 px-4 py-2 text-sm text-navy-800">
+            {selectedCourt?.name} is rental only. Open play is not available on
+            this court.
+          </p>
+        )}
+
+        <p className="mt-4 font-display text-sm font-bold text-navy-900">
           {formatShortDate(weekStart)} to {formatShortDate(addDays(weekStart, 6))}
         </p>
-
-        <div className="mt-3 flex flex-wrap gap-3 text-xs">
-          <span className="rounded-full bg-gold-400/25 px-3 py-1 font-semibold text-gold-600">
-            Open Play
-          </span>
-          <span className="rounded-full bg-orange-500/15 px-3 py-1 font-semibold text-orange-600">
-            Court Rental
-          </span>
-          <span className="rounded-full bg-red-50 px-3 py-1 font-semibold text-red-600">
-            Rented
-          </span>
-        </div>
 
         {error && (
           <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
@@ -191,7 +226,7 @@ export default function PlayerCalendar() {
               const dayStartMs = new Date(`${date}T00:00:00+08:00`).getTime()
               const dayEndMs = dayStartMs + DAY_MS
               const dayBlocks = blocks.filter((b) => b.day_of_week === dow)
-              const dayEvents = events.filter(
+              const dayEvents = visibleEvents.filter(
                 (e) =>
                   new Date(e.start_at).getTime() < dayEndMs &&
                   new Date(e.end_at).getTime() > dayStartMs,
@@ -235,6 +270,9 @@ export default function PlayerCalendar() {
                             new Date(r.start_at).getTime() < blockEnd &&
                             new Date(r.end_at).getTime() > blockStart,
                         )
+                        const showOpenPlay =
+                          block.block_type === 'open_play' && !rentalOnlyCourt
+
                         return (
                           <li
                             key={block.id}
@@ -245,20 +283,19 @@ export default function PlayerCalendar() {
                               {formatMinutes(block.end_minute)}
                             </span>
                             <span className="flex flex-wrap gap-2">
-                              <span
-                                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                                  block.block_type === 'open_play'
-                                    ? 'bg-gold-400/25 text-gold-600'
-                                    : 'bg-orange-500/15 text-orange-600'
-                                }`}
-                              >
-                                {block.block_type === 'open_play'
-                                  ? 'Open Play'
-                                  : 'Court Rental'}
-                              </span>
-                              {rented && (
+                              {rented ? (
                                 <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-600">
                                   Rented
+                                </span>
+                              ) : (
+                                <span
+                                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                                    showOpenPlay
+                                      ? 'bg-gold-400/25 text-gold-600'
+                                      : 'bg-orange-500/15 text-orange-600'
+                                  }`}
+                                >
+                                  {showOpenPlay ? 'Open Play' : 'Court Rental'}
                                 </span>
                               )}
                             </span>

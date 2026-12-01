@@ -1,10 +1,20 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { AtSign, Crown, Lock, ShieldCheck, User, UserRound } from 'lucide-react'
+import {
+  AtSign,
+  Camera,
+  Crown,
+  Lock,
+  ShieldCheck,
+  User,
+  UserRound,
+} from 'lucide-react'
 import { useAuth } from '../context/useAuth'
 import { supabase } from '../lib/supabase'
 import DashboardHeader from '../components/DashboardHeader'
 import BackLink from '../components/BackLink'
+import Avatar from '../components/Avatar'
+import AvatarPicker from '../components/AvatarPicker'
 import ChangePasswordForm from '../components/ChangePasswordForm'
 import LinkGoogleSection from '../components/LinkGoogleSection'
 import PasskeySection from '../components/PasskeySection'
@@ -21,6 +31,7 @@ export default function AccountSettings() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false)
 
   const backPath =
     profile?.role === 'superadmin'
@@ -32,7 +43,6 @@ export default function AccountSettings() {
   const role = profile ? roleInfo[profile.role] : null
   const RoleIcon = role?.icon
   const displayName = profile?.full_name ?? profile?.username ?? ''
-  const initial = displayName.charAt(0).toUpperCase()
   const memberSince = session?.user.created_at
     ? new Date(session.user.created_at).toLocaleDateString('en-PH', {
         timeZone: 'Asia/Manila',
@@ -89,13 +99,29 @@ export default function AccountSettings() {
           <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-gold-400/30 blur-2xl" />
 
           <div className="relative flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
-            <span className="relative flex h-24 w-24 shrink-0 items-center justify-center">
-              <span className="logo-ring animate-ring absolute -inset-1 rounded-full opacity-70 blur-md" />
-              <span className="logo-ring animate-ring absolute inset-0 rounded-full" />
-              <span className="bg-brand-gradient absolute inset-1 flex items-center justify-center rounded-full font-display text-4xl font-extrabold text-navy-900">
-                {initial}
+            <div className="relative shrink-0">
+              <span className="relative flex h-28 w-28 items-center justify-center">
+                <span className="logo-ring animate-ring absolute -inset-1 rounded-full opacity-70 blur-md" />
+                <span className="logo-ring animate-ring absolute inset-0 rounded-full" />
+                <span className="absolute inset-1 block overflow-hidden rounded-full bg-white">
+                  <Avatar
+                    value={profile?.avatar}
+                    name={displayName}
+                    className="h-full w-full"
+                    textClassName="text-4xl"
+                  />
+                </span>
               </span>
-            </span>
+              <button
+                type="button"
+                onClick={() => setPickerOpen(true)}
+                aria-label="Change avatar"
+                title="Change avatar"
+                className="bg-brand-gradient absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white text-navy-900 shadow-lg transition hover:scale-110"
+              >
+                <Camera className="h-4 w-4" />
+              </button>
+            </div>
 
             <div>
               {role && RoleIcon && (
@@ -194,6 +220,8 @@ export default function AccountSettings() {
           <PasskeySection />
         </div>
       </main>
+
+      {pickerOpen && <AvatarPicker onClose={() => setPickerOpen(false)} />}
     </div>
   )
 }

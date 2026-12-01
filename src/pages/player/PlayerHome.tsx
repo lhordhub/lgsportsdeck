@@ -247,7 +247,7 @@ export default function PlayerHome() {
         .order('created_at', { ascending: true }),
       supabase.rpc('get_calendar_events', {
         p_from: new Date(dayStart).toISOString(),
-        p_to: new Date(dayStart + DAY_MS).toISOString(),
+        p_to: new Date(dayStart + 14 * DAY_MS).toISOString(),
       }),
     ]).then(
       ([

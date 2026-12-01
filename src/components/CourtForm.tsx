@@ -19,8 +19,8 @@ export default function CourtForm({ court, onSaved, onClose }: CourtFormProps) {
   const [reserveRate, setReserveRate] = useState(
     court ? String(court.reserve_rate) : '',
   )
-  const [openPlayRate, setOpenPlayRate] = useState(
-    court ? String(court.open_play_rate) : '',
+  const [maxPlayers, setMaxPlayers] = useState(
+    court ? String(court.max_players) : '4',
   )
   const [isActive, setIsActive] = useState(court?.is_active ?? true)
   const [error, setError] = useState<string | null>(null)
@@ -31,18 +31,18 @@ export default function CourtForm({ court, onSaved, onClose }: CourtFormProps) {
     setError(null)
 
     const reserve = Number(reserveRate)
-    const openPlay = Number(openPlayRate)
+    const max = Number(maxPlayers)
 
     if (!name.trim()) {
       setError('Court name is required')
       return
     }
     if (Number.isNaN(reserve) || reserve < 0) {
-      setError('Reserve rate must be a valid amount')
+      setError('Rental rate must be a valid amount')
       return
     }
-    if (Number.isNaN(openPlay) || openPlay < 0) {
-      setError('Open play rate must be a valid amount')
+    if (!Number.isInteger(max) || max < 1 || max > 50) {
+      setError('Maximum players must be a whole number from 1 to 50')
       return
     }
 
@@ -51,7 +51,7 @@ export default function CourtForm({ court, onSaved, onClose }: CourtFormProps) {
       description: description.trim() || null,
       court_type: courtType,
       reserve_rate: reserve,
-      open_play_rate: openPlay,
+      max_players: max,
       is_active: isActive,
     }
 
@@ -131,7 +131,7 @@ export default function CourtForm({ court, onSaved, onClose }: CourtFormProps) {
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium text-navy-800">
-            Reserve rate (₱ per court / hour)
+            Rental rate (₱ per court / hour)
             <input
               type="number"
               min="0"
@@ -144,18 +144,22 @@ export default function CourtForm({ court, onSaved, onClose }: CourtFormProps) {
           </label>
 
           <label className="block text-sm font-medium text-navy-800">
-            Open play rate (₱ per player / hour)
+            Maximum players per rental
             <input
               type="number"
-              min="0"
-              step="0.01"
-              value={openPlayRate}
-              onChange={(e) => setOpenPlayRate(e.target.value)}
+              min="1"
+              max="50"
+              step="1"
+              value={maxPlayers}
+              onChange={(e) => setMaxPlayers(e.target.value)}
               required
               className={inputClass}
             />
           </label>
         </div>
+        <p className="mt-1 text-xs text-slate-400">
+          Open play prices are set on the Schedule & pricing page.
+        </p>
 
         <label className="mt-4 flex items-center gap-3 text-sm font-medium text-navy-800">
           <input
@@ -166,10 +170,6 @@ export default function CourtForm({ court, onSaved, onClose }: CourtFormProps) {
           />
           Court is active and available to players
         </label>
-
-        <p className="mt-3 text-xs text-slate-400">
-          Maximum 4 players per court.
-        </p>
 
         {error && (
           <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">

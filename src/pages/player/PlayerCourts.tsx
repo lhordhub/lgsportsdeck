@@ -86,7 +86,7 @@ export default function PlayerCourts() {
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-navy-900/10 px-3 py-1 text-xs font-semibold text-navy-800">
                     <Users className="h-3 w-3" />
-                    Up to 4 players
+                      Up to {court.max_players} players
                   </span>
                 </div>
 

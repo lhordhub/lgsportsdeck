@@ -8,6 +8,7 @@ export interface Profile {
   username: string
   full_name: string | null
   role: Role
+  avatar: string | null
 }
 
 export interface AuthState {

@@ -122,6 +122,12 @@ function greetingFor(now: number) {
   return 'Good evening'
 }
 
+function dayKey(value: number) {
+  return new Date(value).toLocaleDateString('en-CA', {
+    timeZone: 'Asia/Manila',
+  })
+}
+
 function courtStatus(
   court: CourtRow,
   index: number,
@@ -190,6 +196,7 @@ export default function AdminDashboard() {
     const dayStart = new Date(`${todayInManila()}T00:00:00+08:00`).getTime()
     const startIso = new Date(dayStart).toISOString()
     const endIso = new Date(dayStart + DAY_MS).toISOString()
+    const lookAheadIso = new Date(dayStart + 14 * DAY_MS).toISOString()
     let cancelled = false
 
     Promise.all([
@@ -222,7 +229,7 @@ export default function AdminDashboard() {
         .order('created_at', { ascending: true }),
       supabase.rpc('get_calendar_events', {
         p_from: startIso,
-        p_to: endIso,
+        p_to: lookAheadIso,
       }),
     ]).then(
       ([
@@ -252,7 +259,10 @@ export default function AdminDashboard() {
   }, [])
 
   const todaySessions = data
-    ? data.events.filter((e) => e.kind === 'open_play').length
+    ? data.events.filter(
+        (e) =>
+          e.kind === 'open_play' && dayKey(ms(e.start_at)) === todayInManila(),
+      ).length
     : 0
 
   const stats = data

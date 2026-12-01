@@ -210,7 +210,8 @@ export default function RentCourt() {
                 Rent <span className="text-brand-gradient">{court.name}</span>
               </h1>
               <p className="mt-1 text-slate-500">
-                {formatPeso(court.reserve_rate)} per hour. Up to 4 players.
+                {formatPeso(court.reserve_rate)} per hour. Up to{' '}
+                {court.max_players} players.
               </p>
             </div>
 

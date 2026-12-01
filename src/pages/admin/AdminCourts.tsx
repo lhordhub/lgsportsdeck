@@ -169,16 +169,14 @@ export default function AdminCourts() {
 
                 <div className="mt-4 space-y-1 rounded-xl bg-cream-100 p-3 text-sm">
                   <p className="flex justify-between text-navy-800">
-                    <span>Reserve</span>
+                    <span>Rental</span>
                     <span className="font-semibold">
                       {formatPeso(court.reserve_rate)} / court / hr
                     </span>
                   </p>
                   <p className="flex justify-between text-navy-800">
-                    <span>Open play</span>
-                    <span className="font-semibold">
-                      {formatPeso(court.open_play_rate)} / player / hr
-                    </span>
+                    <span>Max players</span>
+                    <span className="font-semibold">{court.max_players}</span>
                   </p>
                 </div>
 
