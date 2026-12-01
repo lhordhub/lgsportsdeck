@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { LogOut, Settings } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
 import BrandLogo from './BrandLogo'
 import Avatar from './Avatar'
+import ConfirmDialog from './ConfirmDialog'
 
 const roleLabels = {
   superadmin: 'Super Admin',
@@ -13,9 +15,14 @@ const roleLabels = {
 export default function DashboardHeader() {
   const { profile, signOut } = useAuth()
   const navigate = useNavigate()
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
 
   async function handleSignOut() {
+    setSigningOut(true)
     await signOut()
+    setSigningOut(false)
+    setConfirmOpen(false)
     navigate('/login')
   }
 
@@ -37,7 +44,7 @@ export default function DashboardHeader() {
 
         <div className="flex items-center gap-2 sm:gap-4">
           <div className="hidden items-center gap-3 sm:flex">
-                        <Avatar
+            <Avatar
               value={profile?.avatar}
               name={displayName}
               className="h-10 w-10"
@@ -61,7 +68,7 @@ export default function DashboardHeader() {
 
           <button
             type="button"
-            onClick={handleSignOut}
+            onClick={() => setConfirmOpen(true)}
             className="bg-brand-gradient flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-navy-900 transition hover:brightness-105"
           >
             <LogOut className="h-4 w-4" />
@@ -69,6 +76,17 @@ export default function DashboardHeader() {
           </button>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        icon={LogOut}
+        title="Sign out of your account?"
+        message="You will need to log in again to book courts or manage the club."
+        confirmLabel="Sign out"
+        loading={signingOut}
+        onConfirm={handleSignOut}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </header>
   )
 }
