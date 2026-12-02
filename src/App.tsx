@@ -18,6 +18,7 @@ import RentCourt from './pages/player/RentCourt'
 import MyRentals from './pages/player/MyRentals'
 import OpenPlay from './pages/player/OpenPlay'
 import PlayerCalendar from './pages/player/PlayerCalendar'
+import PlayerDirections from './pages/player/PlayerDirections'
 
 export default function App() {
   return (
@@ -143,6 +144,14 @@ export default function App() {
         element={
           <ProtectedRoute allowedRoles={['player', 'admin', 'superadmin']}>
             <PlayerCalendar />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/player/directions"
+        element={
+          <ProtectedRoute allowedRoles={['player', 'admin', 'superadmin']}>
+            <PlayerDirections />
           </ProtectedRoute>
         }
       />

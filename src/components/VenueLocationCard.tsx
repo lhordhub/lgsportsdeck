@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import * as L from 'leaflet'
-import { LocateFixed, MapPin, Search } from 'lucide-react'
+import mapboxgl from 'mapbox-gl'
+import { Layers, LocateFixed, MapPin, Search } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { createBaseMap } from '../lib/map'
-import { venueIcon } from '../lib/mapIcons'
+import {
+  MAPBOX_TOKEN,
+  SATELLITE_STYLE,
+  STREETS_STYLE,
+  createBaseMap,
+  searchPlace,
+} from '../lib/map'
+import { createVenueMarkerElement } from '../lib/mapMarkers'
 
 interface VenueRow {
   venue_name: string
@@ -19,12 +25,13 @@ interface Point {
 
 export default function VenueLocationCard() {
   const containerRef = useRef<HTMLDivElement>(null)
-  const mapRef = useRef<L.Map | null>(null)
-  const markerRef = useRef<L.Marker | null>(null)
+  const mapRef = useRef<mapboxgl.Map | null>(null)
+  const markerRef = useRef<mapboxgl.Marker | null>(null)
 
   const [name, setName] = useState('')
   const [address, setAddress] = useState('')
   const [point, setPoint] = useState<Point | null>(null)
+  const [satellite, setSatellite] = useState(false)
   const [loading, setLoading] = useState(true)
   const [searching, setSearching] = useState(false)
   const [locating, setLocating] = useState(false)
@@ -34,11 +41,11 @@ export default function VenueLocationCard() {
 
   useEffect(() => {
     const container = containerRef.current
-    if (!container) return
+    if (!container || !MAPBOX_TOKEN) return
 
     const map = createBaseMap(container)
-    map.on('click', (e: L.LeafletMouseEvent) => {
-      setPoint({ lat: e.latlng.lat, lng: e.latlng.lng })
+    map.on('click', (e) => {
+      setPoint({ lat: e.lngLat.lat, lng: e.lngLat.lng })
     })
     mapRef.current = map
 
@@ -60,16 +67,19 @@ export default function VenueLocationCard() {
     }
 
     if (markerRef.current) {
-      markerRef.current.setLatLng([point.lat, point.lng])
+      markerRef.current.setLngLat([point.lng, point.lat])
       return
     }
 
-    const marker = L.marker([point.lat, point.lng], {
-      icon: venueIcon,
+    const marker = new mapboxgl.Marker({
+      element: createVenueMarkerElement(),
+      anchor: 'bottom',
       draggable: true,
-    }).addTo(map)
+    })
+      .setLngLat([point.lng, point.lat])
+      .addTo(map)
     marker.on('dragend', () => {
-      const position = marker.getLatLng()
+      const position = marker.getLngLat()
       setPoint({ lat: position.lat, lng: position.lng })
     })
     markerRef.current = marker
@@ -91,7 +101,10 @@ export default function VenueLocationCard() {
           setAddress(row.venue_address)
           if (row.venue_lat !== null && row.venue_lng !== null) {
             setPoint({ lat: row.venue_lat, lng: row.venue_lng })
-            mapRef.current?.setView([row.venue_lat, row.venue_lng], 17)
+            mapRef.current?.jumpTo({
+              center: [row.venue_lng, row.venue_lat],
+              zoom: 17,
+            })
           }
         }
         setLoading(false)
@@ -104,7 +117,13 @@ export default function VenueLocationCard() {
 
   function focusOn(lat: number, lng: number) {
     setPoint({ lat, lng })
-    mapRef.current?.setView([lat, lng], 17)
+    mapRef.current?.flyTo({ center: [lng, lat], zoom: 17 })
+  }
+
+  function toggleSatellite() {
+    const next = !satellite
+    setSatellite(next)
+    mapRef.current?.setStyle(next ? SATELLITE_STYLE : STREETS_STYLE)
   }
 
   async function handleSearch() {
@@ -119,19 +138,18 @@ export default function VenueLocationCard() {
 
     setSearching(true)
     try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ph&q=${encodeURIComponent(query)}`,
-      )
-      const results = (await response.json()) as { lat: string; lon: string }[]
-      if (results.length === 0) {
+      const result = await searchPlace(query)
+      if (result) {
+        focusOn(result[1], result[0])
+      } else {
         setError(
           'We could not find that address. Try a shorter one (for example "Ortigas Avenue Extension, Pasig"), or click the map to place the pin yourself.',
         )
-      } else {
-        focusOn(Number(results[0].lat), Number(results[0].lon))
       }
     } catch {
-      setError('Address search is not available right now. Click the map to place the pin.')
+      setError(
+        'Address search is not available right now. Click the map to place the pin.',
+      )
     }
     setSearching(false)
   }
@@ -152,7 +170,9 @@ export default function VenueLocationCard() {
         setLocating(false)
       },
       () => {
-        setError('Could not get your location. Allow location access and try again.')
+        setError(
+          'Could not get your location. Allow location access and try again.',
+        )
         setLocating(false)
       },
       { enableHighAccuracy: true, timeout: 12000 },
@@ -199,6 +219,9 @@ export default function VenueLocationCard() {
   const inputClass =
     'mt-1 w-full rounded-xl border border-slate-200 bg-cream-50 px-3 py-3 outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15'
 
+  const toolButton =
+    'inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-navy-800 transition hover:border-orange-500 hover:bg-cream-50 disabled:opacity-60'
+
   return (
     <section className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-6 shadow-sm">
       <div className="flex items-center gap-3">
@@ -240,8 +263,8 @@ export default function VenueLocationCard() {
         <button
           type="button"
           onClick={handleSearch}
-          disabled={searching || loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-navy-800 transition hover:border-orange-500 hover:bg-cream-50 disabled:opacity-60"
+          disabled={searching || loading || !MAPBOX_TOKEN}
+          className={toolButton}
         >
           <Search className="h-4 w-4 text-orange-500" />
           {searching ? 'Searching...' : 'Find address on map'}
@@ -249,24 +272,39 @@ export default function VenueLocationCard() {
         <button
           type="button"
           onClick={handleLocate}
-          disabled={locating || loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-navy-800 transition hover:border-orange-500 hover:bg-cream-50 disabled:opacity-60"
+          disabled={locating || loading || !MAPBOX_TOKEN}
+          className={toolButton}
         >
           <LocateFixed className="h-4 w-4 text-orange-500" />
           {locating ? 'Locating...' : 'Use my current location'}
         </button>
+        <button
+          type="button"
+          onClick={toggleSatellite}
+          disabled={!MAPBOX_TOKEN}
+          className={toolButton}
+        >
+          <Layers className="h-4 w-4 text-orange-500" />
+          {satellite ? 'Street view' : 'Satellite view'}
+        </button>
       </div>
+
+      {!MAPBOX_TOKEN && (
+        <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+          The Mapbox token is missing. Add VITE_MAPBOX_TOKEN to your .env file
+          and restart the dev server.
+        </p>
+      )}
 
       <div
         ref={containerRef}
-        className="relative z-0 mt-4 h-72 overflow-hidden rounded-xl border border-cream-200 sm:h-80"
+        className="relative z-0 mt-4 h-72 overflow-hidden rounded-xl border border-cream-200 sm:h-96"
       />
 
       <p className="mt-2 text-xs text-slate-400">
-        Click the map or drag the pin to place it. Zoom in for a precise spot at
-        the entrance.
-        {point &&
-          ` Pin: ${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`}
+        Click the map or drag the pin to place it. Switch to satellite view and
+        zoom in to put the pin right on the entrance.
+        {point && ` Pin: ${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}`}
       </p>
 
       {error && (

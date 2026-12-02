@@ -10,6 +10,7 @@ import {
   User,
   Timer,
   Users,
+  Navigation,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
@@ -500,8 +501,16 @@ export default function PlayerHome() {
                     </li>
                   )
                 })}
-              </ul>
+                            </ul>
             )}
+
+            <Link
+              to="/player/directions"
+              className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-orange-500/30 bg-orange-500/10 py-3 text-sm font-bold text-navy-900 transition hover:border-orange-500 hover:bg-orange-500/15"
+            >
+              <Navigation className="h-4 w-4 text-orange-600" />
+              Get directions to the venue
+            </Link>
           </section>
         </div>
 
