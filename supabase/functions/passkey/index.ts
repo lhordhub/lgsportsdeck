@@ -8,8 +8,8 @@ import {
 import { isoBase64URL } from 'npm:@simplewebauthn/server@13/helpers'
 
 const RP_NAME = 'LG Sports Deck'
-const RP_ID = 'localhost'
-const RP_ORIGIN = 'http://localhost:5173'
+const RP_ID = Deno.env.get('RP_ID') ?? 'localhost'
+const RP_ORIGIN = Deno.env.get('RP_ORIGIN') ?? 'http://localhost:5173'
 const CHALLENGE_TTL_MS = 5 * 60 * 1000
 
 const corsHeaders = {
