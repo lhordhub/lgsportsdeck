@@ -514,12 +514,12 @@ export default function PlayerHome() {
             </Link>
           </section>
         </div>
-        <EmergencyContactsCard />
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {tiles.map((tile) => (
             <PhotoTile key={tile.title} {...tile} />
           ))}
         </div>
+        <EmergencyContactsCard />
       </main>
     </div>
   )
