@@ -1,222 +1,290 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
-import { ImageUp, Wallet } from 'lucide-react'
+import { Pause, Pencil, Play, Plus, Trash2, Wallet } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-
-interface PaymentSettingsRow {
-  gcash_number: string | null
-  gcash_account_name: string | null
-  qr_path: string | null
-}
+import type { PaymentAccount } from '../types/payment'
+import ConfirmDialog from './ConfirmDialog'
+import PaymentAccountForm from './PaymentAccountForm'
 
 export default function PaymentSettingsSection() {
-  const [gcashNumber, setGcashNumber] = useState('')
-  const [accountName, setAccountName] = useState('')
-  const [qrPath, setQrPath] = useState<string | null>(null)
+  const [accounts, setAccounts] = useState<PaymentAccount[]>([])
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
+  const [editing, setEditing] = useState<PaymentAccount | null>(null)
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<PaymentAccount | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
-  const loadSettings = useCallback(async () => {
-    const { data } = await supabase
-      .from('payment_settings')
-      .select('gcash_number, gcash_account_name, qr_path')
-      .eq('id', 1)
-      .single()
-    const row = data as PaymentSettingsRow | null
-    setGcashNumber(row?.gcash_number ?? '')
-    setAccountName(row?.gcash_account_name ?? '')
-    setQrPath(row?.qr_path ?? null)
+  const loadAccounts = useCallback(async () => {
+    const { data, error: loadError } = await supabase
+      .from('payment_accounts')
+      .select('*')
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: true })
+    if (loadError) setError(loadError.message)
+    setAccounts((data as PaymentAccount[]) ?? [])
     setLoading(false)
   }, [])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadSettings()
-  }, [loadSettings])
+    loadAccounts()
+  }, [loadAccounts])
 
-  const qrUrl = qrPath
-    ? supabase.storage.from('gcash-qr').getPublicUrl(qrPath).data.publicUrl
-    : null
+  const nextOrder = accounts.reduce((max, a) => Math.max(max, a.sort_order), 0) + 1
 
-  async function handleSave(e: FormEvent) {
-    e.preventDefault()
+  function openAdd() {
     setError(null)
     setSuccess(null)
-    setSaving(true)
-
-    const { error: saveError } = await supabase
-      .from('payment_settings')
-      .update({
-        gcash_number: gcashNumber.trim() || null,
-        gcash_account_name: accountName.trim() || null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', 1)
-
-    setSaving(false)
-    if (saveError) {
-      setError(saveError.message)
-      return
-    }
-    setSuccess('Payment details saved')
+    setEditing(null)
+    setFormOpen(true)
   }
 
-  async function handleQrChange(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
-
+  function openEdit(account: PaymentAccount) {
     setError(null)
     setSuccess(null)
+    setEditing(account)
+    setFormOpen(true)
+  }
 
-    if (!file.type.startsWith('image/')) {
-      setError('Please choose an image file')
-      return
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Image must be 5 MB or smaller')
-      return
-    }
+  async function handleSaved() {
+    setFormOpen(false)
+    setEditing(null)
+    setSuccess('Payment account saved')
+    await loadAccounts()
+  }
 
-    setUploading(true)
-    const extension = file.name.split('.').pop()?.toLowerCase() ?? 'png'
-    const path = `qr-${Date.now()}.${extension}`
-
-    const { error: uploadError } = await supabase.storage
-      .from('gcash-qr')
-      .upload(path, file, { contentType: file.type })
-
-    if (uploadError) {
-      setError(uploadError.message)
-      setUploading(false)
-      return
-    }
-
+  async function toggleActive(account: PaymentAccount) {
+    setError(null)
+    setSuccess(null)
+    setBusyId(account.id)
     const { error: updateError } = await supabase
-      .from('payment_settings')
-      .update({ qr_path: path, updated_at: new Date().toISOString() })
-      .eq('id', 1)
+      .from('payment_accounts')
+      .update({ is_active: !account.is_active })
+      .eq('id', account.id)
+    setBusyId(null)
 
     if (updateError) {
       setError(updateError.message)
-      setUploading(false)
+      return
+    }
+    setSuccess(
+      account.is_active
+        ? `${account.provider} is hidden from players`
+        : `${account.provider} is visible to players`,
+    )
+    await loadAccounts()
+  }
+
+  async function handleDelete() {
+    if (!deleteTarget) return
+    setError(null)
+    setSuccess(null)
+    setDeleting(true)
+
+    const { error: deleteError } = await supabase
+      .from('payment_accounts')
+      .delete()
+      .eq('id', deleteTarget.id)
+
+    if (deleteError) {
+      setError(deleteError.message)
+      setDeleting(false)
+      setDeleteTarget(null)
       return
     }
 
-    if (qrPath) {
-      await supabase.storage.from('gcash-qr').remove([qrPath])
+    if (deleteTarget.qr_path) {
+      await supabase.storage.from('gcash-qr').remove([deleteTarget.qr_path])
     }
 
-    setQrPath(path)
-    setUploading(false)
-    setSuccess('QR code updated')
+    setDeleting(false)
+    setDeleteTarget(null)
+    setSuccess('Payment account removed')
+    await loadAccounts()
   }
 
-  const inputClass =
-    'mt-1 w-full rounded-xl border border-slate-200 bg-cream-50 px-3 py-3 outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15'
-
   return (
-    <section className="animate-fade-up rounded-3xl border border-cream-200 bg-white p-6 shadow-sm">
-      <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold-400/20 text-gold-600">
-          <Wallet className="h-5 w-5" />
-        </span>
+    <section>
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-navy-900">Payment settings</h2>
-          <p className="text-sm text-slate-500">
-            The GCash account players pay to when they rent a court or join
-            open play
+          <h2 className="text-xl font-bold text-navy-900">
+            Payment <span className="text-brand-gradient">settings</span>
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            The accounts players can pay to. Add GCash, bank accounts, or any
+            other account with its own QR code.
           </p>
         </div>
+        <button
+          type="button"
+          onClick={openAdd}
+          className="bg-brand-gradient shadow-glow inline-flex items-center gap-2 rounded-xl px-4 py-3 font-display font-bold text-navy-900 transition hover:-translate-y-0.5 hover:brightness-105"
+        >
+          <Plus className="h-5 w-5" />
+          Add payment account
+        </button>
       </div>
 
+      {error && (
+        <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+          {error}
+        </p>
+      )}
+      {success && (
+        <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+          {success}
+        </p>
+      )}
+
       {loading ? (
-        <p className="mt-5 text-slate-500">Loading...</p>
+        <p className="mt-6 text-slate-500">Loading...</p>
+      ) : accounts.length === 0 ? (
+        <div className="mt-6 rounded-2xl border border-dashed border-orange-500/40 bg-white p-10 text-center">
+          <p className="font-display text-lg font-bold text-navy-900">
+            No payment accounts yet
+          </p>
+          <p className="mt-1 text-sm text-slate-500">
+            Click Add payment account to create the first one.
+          </p>
+        </div>
       ) : (
-        <div className="mt-6 grid gap-8 md:grid-cols-2">
-          <form onSubmit={handleSave} className="flex flex-col">
-            <label className="block text-sm font-medium text-navy-800">
-              GCash number
-              <input
-                type="text"
-                inputMode="tel"
-                value={gcashNumber}
-                onChange={(e) => setGcashNumber(e.target.value)}
-                placeholder="09XX XXX XXXX"
-                className={inputClass}
-              />
-            </label>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {accounts.map((account) => {
+            const qrUrl = account.qr_path
+              ? supabase.storage
+                  .from('gcash-qr')
+                  .getPublicUrl(account.qr_path).data.publicUrl
+              : null
 
-            <label className="mt-4 block text-sm font-medium text-navy-800">
-              Account name
-              <input
-                type="text"
-                value={accountName}
-                onChange={(e) => setAccountName(e.target.value)}
-                className={inputClass}
-              />
-            </label>
+            return (
+              <div
+                key={account.id}
+                className={`animate-fade-up rounded-2xl border border-cream-200 bg-white p-5 shadow-sm transition ${
+                  account.is_active ? '' : 'opacity-70'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold-400/20 text-gold-600">
+                      <Wallet className="h-5 w-5" />
+                    </span>
+                    <h3 className="text-lg font-bold text-navy-900">
+                      {account.provider}
+                    </h3>
+                  </div>
+                  <span
+                    className={
+                      account.is_active
+                        ? 'rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700'
+                        : 'rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500'
+                    }
+                  >
+                    {account.is_active ? 'Visible' : 'Hidden'}
+                  </span>
+                </div>
 
-            {error && (
-              <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
-                {error}
-              </p>
-            )}
-            {success && (
-              <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-                {success}
-              </p>
-            )}
+                <div className="mt-4 flex gap-4">
+                  <div className="min-w-0 flex-1 text-sm">
+                    <p className="text-slate-500">Account name</p>
+                    <p className="font-semibold text-navy-900">
+                      {account.account_name ?? '-'}
+                    </p>
+                    <p className="mt-2 text-slate-500">Account number</p>
+                    <p className="font-display text-base font-bold tabular-nums text-navy-900">
+                      {account.account_number ?? '-'}
+                    </p>
+                    {account.notes && (
+                      <p className="mt-2 text-xs text-slate-500">
+                        {account.notes}
+                      </p>
+                    )}
+                  </div>
 
-            <button
-              type="submit"
-              disabled={saving}
-              className="bg-brand-gradient shadow-glow mt-6 w-full rounded-xl py-3 font-display font-bold text-navy-900 transition hover:-translate-y-0.5 hover:brightness-105 disabled:opacity-60 md:mt-auto"
-            >
-              {saving ? 'Saving...' : 'Save details'}
-            </button>
-          </form>
+                  <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-cream-50">
+                    {qrUrl ? (
+                      <img
+                        src={qrUrl}
+                        alt={`${account.provider} QR code`}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <span className="px-2 text-center text-xs text-slate-400">
+                        No QR code
+                      </span>
+                    )}
+                  </div>
+                </div>
 
-          <div>
-            <p className="text-sm font-medium text-navy-800">QR code</p>
-            <div className="mt-1 mx-auto flex aspect-square w-full max-w-64 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-cream-50">
-              {qrUrl ? (
-                <img
-                  src={qrUrl}
-                  alt="GCash QR code"
-                  className="h-full w-full object-contain"
-                />
-              ) : (
-                <p className="px-6 text-center text-sm text-slate-400">
-                  No QR code uploaded yet
-                </p>
-              )}
-            </div>
-
-            <label className="mx-auto mt-4 flex w-full max-w-64 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-3 font-semibold text-navy-800 transition hover:border-orange-500 hover:bg-cream-50">
-              <ImageUp className="h-5 w-5 text-orange-500" />
-              {uploading
-                ? 'Uploading...'
-                : qrUrl
-                  ? 'Replace QR code'
-                  : 'Upload QR code'}
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleQrChange}
-                disabled={uploading}
-                className="hidden"
-              />
-            </label>
-            <p className="mt-2 text-center text-xs text-slate-400">
-              The QR code is saved as soon as you upload it.
-            </p>
-          </div>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-cream-200 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => toggleActive(account)}
+                    disabled={busyId === account.id}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-slate-500 transition hover:text-orange-600 disabled:opacity-60"
+                  >
+                    {account.is_active ? (
+                      <>
+                        <Pause className="h-4 w-4" />
+                        Hide from players
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-4 w-4" />
+                        Show to players
+                      </>
+                    )}
+                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(account)}
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-navy-800 transition hover:bg-cream-100"
+                    >
+                      <Pencil className="h-4 w-4" />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(account)}
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
         </div>
       )}
+
+      {formOpen && (
+        <PaymentAccountForm
+          key={editing?.id ?? 'new'}
+          account={editing}
+          nextOrder={nextOrder}
+          onSaved={handleSaved}
+          onClose={() => setFormOpen(false)}
+        />
+      )}
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        icon={Trash2}
+        title="Delete this payment account?"
+        message={
+          deleteTarget
+            ? `${deleteTarget.provider} will be removed and its QR code deleted. Past payments are not affected.`
+            : ''
+        }
+        confirmLabel="Delete"
+        loading={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </section>
   )
 }

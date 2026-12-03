@@ -207,7 +207,7 @@ function BookingCard({
         <p className="flex justify-between">
           <span>Payment</span>
           <span className="font-semibold">
-            {booking.payment_method === 'gcash' ? 'GCash' : 'Onsite'}
+            {booking.payment_method === 'gcash' ? 'Online payment' : 'Onsite'}
           </span>
         </p>
         <p className="flex justify-between border-t border-cream-200 pt-2">

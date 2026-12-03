@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Crown, Trash2, Users } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { Crown, Siren, Trash2, TrendingUp, Users, Wallet } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
 import { useAuth } from '../../context/useAuth'
@@ -8,11 +10,20 @@ import CreateAdminForm from '../../components/CreateAdminForm'
 import DashboardHeader from '../../components/DashboardHeader'
 import ActivityCard from '../../components/ActivityCard'
 import RevenueSection from '../../components/RevenueSection'
+import PaymentSettingsSection from '../../components/PaymentSettingsSection'
+import EmergencyContactsManager from '../../components/EmergencyContactsManager'
 import { DonutCard, DonutChart } from '../../components/DonutChart'
 import { PickleballBall, Shuttlecock } from '../../components/SportIcons'
 import LiveClock from '../../components/LiveClock'
-import EmergencyContactsManager from '../../components/EmergencyContactsManager'
-import PaymentSettingsSection from '../../components/PaymentSettingsSection'
+
+type TabKey = 'users' | 'revenue' | 'payment' | 'emergency'
+
+const tabs: { key: TabKey; label: string; icon: LucideIcon }[] = [
+  { key: 'users', label: 'Users', icon: Users },
+  { key: 'revenue', label: 'Revenue', icon: TrendingUp },
+  { key: 'payment', label: 'Payment settings', icon: Wallet },
+  { key: 'emergency', label: 'Emergency contacts', icon: Siren },
+]
 
 function greetingFor(now: number) {
   if (now === 0) return 'Welcome'
@@ -32,10 +43,20 @@ function greetingFor(now: number) {
 export default function SuperAdminDashboard() {
   const { profile } = useAuth()
   const now = useNow()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [accounts, setAccounts] = useState<Profile[]>([])
   const [playerCount, setPlayerCount] = useState(0)
   const [loadingList, setLoadingList] = useState(true)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+
+  const requested = searchParams.get('tab')
+  const tab: TabKey = tabs.some((t) => t.key === requested)
+    ? (requested as TabKey)
+    : 'users'
+
+  function selectTab(next: TabKey) {
+    setSearchParams({ tab: next }, { replace: true })
+  }
 
   const loadAccounts = useCallback(async () => {
     const [accountsResult, playersResult] = await Promise.all([
@@ -139,112 +160,144 @@ export default function SuperAdminDashboard() {
           </div>
         </section>
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <DonutCard
-            title="Users"
-            subtitle="Everyone on LG Sports Deck"
-            icon={Users}
-            tone="bg-gold-400/20 text-gold-600"
-          >
-            <DonutChart
-              segments={[
-                { label: 'Players', value: playerCount, color: '#F5B301' },
-                { label: 'Admins', value: adminCount, color: '#FF6B1A' },
-                {
-                  label: 'Super admins',
-                  value: superAdminCount,
-                  color: '#1A2A4A',
-                },
-              ]}
-              centerValue={String(totalUsers)}
-              centerLabel="Total users"
-            />
-          </DonutCard>
-
-          <ActivityCard />
+        <div
+          role="tablist"
+          aria-label="Super admin sections"
+          className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4"
+        >
+          {tabs.map(({ key, label, icon: Icon }) => {
+            const active = tab === key
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => selectTab(key)}
+                className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-4 font-display text-sm font-bold transition sm:text-base ${
+                  active
+                    ? 'bg-brand-gradient shadow-glow border-transparent text-navy-900'
+                    : 'border-cream-200 bg-white text-navy-800 shadow-sm hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-lg'
+                }`}
+              >
+                <Icon className="h-5 w-5 shrink-0" />
+                {label}
+              </button>
+            )
+          })}
         </div>
 
-        <RevenueSection />
+        <div key={tab} className="mt-6 animate-fade-up">
+          {tab === 'users' && (
+            <>
+              <div className="grid gap-6 lg:grid-cols-2">
+                <DonutCard
+                  title="Users"
+                  subtitle="Everyone on LG Sports Deck"
+                  icon={Users}
+                  tone="bg-gold-400/20 text-gold-600"
+                >
+                  <DonutChart
+                    segments={[
+                      { label: 'Players', value: playerCount, color: '#F5B301' },
+                      { label: 'Admins', value: adminCount, color: '#FF6B1A' },
+                      {
+                        label: 'Super admins',
+                        value: superAdminCount,
+                        color: '#1A2A4A',
+                      },
+                    ]}
+                    centerValue={String(totalUsers)}
+                    centerLabel="Total users"
+                  />
+                </DonutCard>
 
-        <div className="mt-8">
-          <PaymentSettingsSection />
-        </div>
-
-        <div className="mt-8">
-          <EmergencyContactsManager />
-        </div>
-
-        <div className="mt-8 grid gap-8 lg:grid-cols-2">
-          <section>
-            <CreateAdminForm onCreated={loadAccounts} />
-          </section>
-
-          <section>
-            <h2 className="text-xl font-bold text-navy-900">Admin accounts</h2>
-            {deleteError && (
-              <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
-                {deleteError}
-              </p>
-            )}
-            {loadingList ? (
-              <p className="mt-4 text-slate-500">Loading...</p>
-            ) : (
-              <div className="mt-4 overflow-hidden rounded-2xl border border-cream-200 bg-white shadow-sm">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead className="bg-navy-900 text-slate-200">
-                      <tr>
-                        <th className="px-4 py-3 font-medium">Username</th>
-                        <th className="px-4 py-3 font-medium">Name</th>
-                        <th className="px-4 py-3 font-medium">Role</th>
-                        <th className="px-4 py-3 font-medium"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {accounts.map((account) => (
-                        <tr
-                          key={account.id}
-                          className="border-t border-cream-200 transition hover:bg-cream-50"
-                        >
-                          <td className="px-4 py-3 font-medium text-navy-900">
-                            {account.username}
-                          </td>
-                          <td className="px-4 py-3 text-slate-600">
-                            {account.full_name ?? '-'}
-                          </td>
-                          <td className="px-4 py-3">
-                            <span
-                              className={
-                                account.role === 'superadmin'
-                                  ? 'rounded-full bg-gold-400/25 px-3 py-1 text-xs font-semibold text-gold-600'
-                                  : 'rounded-full bg-orange-500/15 px-3 py-1 text-xs font-semibold text-orange-600'
-                              }
-                            >
-                              {account.role === 'superadmin'
-                                ? 'Super admin'
-                                : 'Admin'}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-right">
-                            {account.role === 'admin' && (
-                              <button
-                                type="button"
-                                onClick={() => handleDelete(account)}
-                                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-red-600 transition hover:bg-red-50"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                                Delete
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <CreateAdminForm onCreated={loadAccounts} />
               </div>
-            )}
-          </section>
+
+              <section className="mt-8">
+                <h2 className="text-xl font-bold text-navy-900">
+                  Admin accounts
+                </h2>
+                {deleteError && (
+                  <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+                    {deleteError}
+                  </p>
+                )}
+                {loadingList ? (
+                  <p className="mt-4 text-slate-500">Loading...</p>
+                ) : (
+                  <div className="mt-4 overflow-hidden rounded-2xl border border-cream-200 bg-white shadow-sm">
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-sm">
+                        <thead className="bg-navy-900 text-slate-200">
+                          <tr>
+                            <th className="px-4 py-3 font-medium">Username</th>
+                            <th className="px-4 py-3 font-medium">Name</th>
+                            <th className="px-4 py-3 font-medium">Role</th>
+                            <th className="px-4 py-3 font-medium"></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {accounts.map((account) => (
+                            <tr
+                              key={account.id}
+                              className="border-t border-cream-200 transition hover:bg-cream-50"
+                            >
+                              <td className="px-4 py-3 font-medium text-navy-900">
+                                {account.username}
+                              </td>
+                              <td className="px-4 py-3 text-slate-600">
+                                {account.full_name ?? '-'}
+                              </td>
+                              <td className="px-4 py-3">
+                                <span
+                                  className={
+                                    account.role === 'superadmin'
+                                      ? 'rounded-full bg-gold-400/25 px-3 py-1 text-xs font-semibold text-gold-600'
+                                      : 'rounded-full bg-orange-500/15 px-3 py-1 text-xs font-semibold text-orange-600'
+                                  }
+                                >
+                                  {account.role === 'superadmin'
+                                    ? 'Super admin'
+                                    : 'Admin'}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                {account.role === 'admin' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDelete(account)}
+                                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                    Delete
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+
+          {tab === 'revenue' && (
+            <>
+              <div className="grid gap-6 lg:grid-cols-2">
+                <ActivityCard />
+              </div>
+              <RevenueSection />
+            </>
+          )}
+
+          {tab === 'payment' && <PaymentSettingsSection />}
+
+          {tab === 'emergency' && <EmergencyContactsManager />}
         </div>
       </main>
     </div>

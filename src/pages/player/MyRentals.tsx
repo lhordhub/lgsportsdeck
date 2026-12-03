@@ -4,9 +4,11 @@ import { Clock, ImageUp, Timer } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
 import { useAuth } from '../../context/useAuth'
+import type { PaymentAccount } from '../../types/payment'
 import DashboardHeader from '../../components/DashboardHeader'
-import OpenPlayRequests from '../../components/OpenPlayRequests'
 import BackLink from '../../components/BackLink'
+import OpenPlayRequests from '../../components/OpenPlayRequests'
+import PaymentAccountPicker from '../../components/PaymentAccountPicker'
 
 type Status =
   | 'awaiting_payment'
@@ -28,12 +30,6 @@ interface Rental {
   receipt_path: string | null
   created_at: string
   courts: { name: string } | null
-}
-
-interface PaymentInfo {
-  gcash_number: string | null
-  gcash_account_name: string | null
-  qr_path: string | null
 }
 
 const statusInfo: Record<Status, { label: string; chip: string }> = {
@@ -106,13 +102,13 @@ function Countdown({ rental, now }: { rental: Rental; now: number }) {
 
 function RentalCard({
   rental,
-  payment,
+  accounts,
   userId,
   now,
   onChanged,
 }: {
   rental: Rental
-  payment: PaymentInfo | null
+  accounts: PaymentAccount[]
   userId: string
   now: number
   onChanged: () => void
@@ -121,10 +117,6 @@ function RentalCard({
   const [error, setError] = useState<string | null>(null)
 
   const info = statusInfo[rental.status]
-  const qrUrl = payment?.qr_path
-    ? supabase.storage.from('gcash-qr').getPublicUrl(payment.qr_path).data
-        .publicUrl
-    : null
 
   async function handleReceipt(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -204,7 +196,7 @@ function RentalCard({
         <p className="flex justify-between">
           <span>Payment</span>
           <span className="font-semibold">
-            {rental.payment_method === 'gcash' ? 'GCash' : 'Onsite'}
+            {rental.payment_method === 'gcash' ? 'Online payment' : 'Onsite'}
           </span>
         </p>
         <p className="flex justify-between border-t border-cream-200 pt-2">
@@ -220,39 +212,7 @@ function RentalCard({
       {rental.status === 'awaiting_payment' &&
         rental.payment_method === 'gcash' && (
           <div className="mt-4 rounded-xl border border-dashed border-orange-500/40 p-4">
-            <p className="text-sm font-semibold text-navy-900">
-              Pay {formatPeso(rental.amount)} via GCash
-            </p>
-            <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row sm:items-start">
-              {qrUrl ? (
-                <img
-                  src={qrUrl}
-                  alt="GCash QR code"
-                  className="h-40 w-40 rounded-xl border border-cream-200 object-contain"
-                />
-              ) : (
-                <p className="text-sm text-slate-500">
-                  The GCash QR code has not been set yet.
-                </p>
-              )}
-              <div className="text-sm text-navy-800">
-                <p>
-                  Number:{' '}
-                  <span className="font-semibold">
-                    {payment?.gcash_number ?? '-'}
-                  </span>
-                </p>
-                <p>
-                  Name:{' '}
-                  <span className="font-semibold">
-                    {payment?.gcash_account_name ?? '-'}
-                  </span>
-                </p>
-                <p className="mt-2 text-xs text-slate-400">
-                  After paying, upload a screenshot of your receipt.
-                </p>
-              </div>
-            </div>
+            <PaymentAccountPicker accounts={accounts} amount={rental.amount} />
 
             <label className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-3 font-semibold text-navy-800 transition hover:border-orange-500 hover:bg-cream-50">
               <ImageUp className="h-5 w-5 text-orange-500" />
@@ -297,12 +257,12 @@ export default function MyRentals() {
   const { profile } = useAuth()
   const now = useNow()
   const [rentals, setRentals] = useState<Rental[]>([])
-  const [payment, setPayment] = useState<PaymentInfo | null>(null)
+  const [accounts, setAccounts] = useState<PaymentAccount[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    const [rentalsResult, paymentResult] = await Promise.all([
+    const [rentalsResult, accountsResult] = await Promise.all([
       supabase
         .from('reservations')
         .select(
@@ -310,14 +270,15 @@ export default function MyRentals() {
         )
         .order('start_at', { ascending: false }),
       supabase
-        .from('payment_settings')
-        .select('gcash_number, gcash_account_name, qr_path')
-        .eq('id', 1)
-        .single(),
+        .from('payment_accounts')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: true }),
     ])
     if (rentalsResult.error) setError(rentalsResult.error.message)
     setRentals((rentalsResult.data as unknown as Rental[]) ?? [])
-    setPayment((paymentResult.data as PaymentInfo | null) ?? null)
+    setAccounts((accountsResult.data as PaymentAccount[]) ?? [])
     setLoading(false)
   }, [])
 
@@ -378,7 +339,7 @@ export default function MyRentals() {
               <RentalCard
                 key={rental.id}
                 rental={rental}
-                payment={payment}
+                accounts={accounts}
                 userId={profile?.id ?? ''}
                 now={now}
                 onChanged={load}
@@ -386,6 +347,7 @@ export default function MyRentals() {
             ))}
           </div>
         )}
+
         <OpenPlayRequests now={now} />
       </main>
     </div>

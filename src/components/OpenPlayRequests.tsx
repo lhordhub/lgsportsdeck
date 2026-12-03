@@ -3,6 +3,8 @@ import type { ChangeEvent } from 'react'
 import { Clock, ImageUp, Timer } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/useAuth'
+import type { PaymentAccount } from '../types/payment'
+import PaymentAccountPicker from './PaymentAccountPicker'
 
 type Status =
   | 'awaiting_payment'
@@ -20,12 +22,6 @@ interface OpenPlayRequest {
   payment_method: 'gcash' | 'onsite'
   status: Status
   receipt_path: string | null
-}
-
-interface PaymentInfo {
-  gcash_number: string | null
-  gcash_account_name: string | null
-  qr_path: string | null
 }
 
 const statusInfo: Record<Status, { label: string; chip: string }> = {
@@ -77,13 +73,13 @@ function formatDuration(ms: number) {
 
 function RequestCard({
   request,
-  payment,
+  accounts,
   userId,
   now,
   onChanged,
 }: {
   request: OpenPlayRequest
-  payment: PaymentInfo | null
+  accounts: PaymentAccount[]
   userId: string
   now: number
   onChanged: () => void
@@ -92,10 +88,6 @@ function RequestCard({
   const [error, setError] = useState<string | null>(null)
 
   const info = statusInfo[request.status]
-  const qrUrl = payment?.qr_path
-    ? supabase.storage.from('gcash-qr').getPublicUrl(payment.qr_path).data
-        .publicUrl
-    : null
 
   let timerText: string | null = null
   if (request.status === 'confirmed' && now > 0) {
@@ -181,7 +173,7 @@ function RequestCard({
         <p className="flex justify-between">
           <span>Payment</span>
           <span className="font-semibold">
-            {request.payment_method === 'gcash' ? 'GCash' : 'Onsite'}
+            {request.payment_method === 'gcash' ? 'Online payment' : 'Onsite'}
           </span>
         </p>
         <p className="flex justify-between border-t border-cream-200 pt-2">
@@ -202,39 +194,7 @@ function RequestCard({
       {request.status === 'awaiting_payment' &&
         request.payment_method === 'gcash' && (
           <div className="mt-4 rounded-xl border border-dashed border-orange-500/40 p-4">
-            <p className="text-sm font-semibold text-navy-900">
-              Pay {formatPeso(request.amount)} via GCash
-            </p>
-            <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row sm:items-start">
-              {qrUrl ? (
-                <img
-                  src={qrUrl}
-                  alt="GCash QR code"
-                  className="h-40 w-40 rounded-xl border border-cream-200 object-contain"
-                />
-              ) : (
-                <p className="text-sm text-slate-500">
-                  The GCash QR code has not been set yet.
-                </p>
-              )}
-              <div className="text-sm text-navy-800">
-                <p>
-                  Number:{' '}
-                  <span className="font-semibold">
-                    {payment?.gcash_number ?? '-'}
-                  </span>
-                </p>
-                <p>
-                  Name:{' '}
-                  <span className="font-semibold">
-                    {payment?.gcash_account_name ?? '-'}
-                  </span>
-                </p>
-                <p className="mt-2 text-xs text-slate-400">
-                  After paying, upload a screenshot of your receipt.
-                </p>
-              </div>
-            </div>
+            <PaymentAccountPicker accounts={accounts} amount={request.amount} />
 
             <label className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-3 font-semibold text-navy-800 transition hover:border-orange-500 hover:bg-cream-50">
               <ImageUp className="h-5 w-5 text-orange-500" />
@@ -278,12 +238,12 @@ function RequestCard({
 export default function OpenPlayRequests({ now }: { now: number }) {
   const { profile } = useAuth()
   const [requests, setRequests] = useState<OpenPlayRequest[]>([])
-  const [payment, setPayment] = useState<PaymentInfo | null>(null)
+  const [accounts, setAccounts] = useState<PaymentAccount[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    const [requestsResult, paymentResult] = await Promise.all([
+    const [requestsResult, accountsResult] = await Promise.all([
       supabase
         .from('open_play_requests')
         .select(
@@ -291,14 +251,15 @@ export default function OpenPlayRequests({ now }: { now: number }) {
         )
         .order('session_start', { ascending: false }),
       supabase
-        .from('payment_settings')
-        .select('gcash_number, gcash_account_name, qr_path')
-        .eq('id', 1)
-        .single(),
+        .from('payment_accounts')
+        .select('*')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: true }),
     ])
     if (requestsResult.error) setError(requestsResult.error.message)
     setRequests((requestsResult.data as OpenPlayRequest[]) ?? [])
-    setPayment((paymentResult.data as PaymentInfo | null) ?? null)
+    setAccounts((accountsResult.data as PaymentAccount[]) ?? [])
     setLoading(false)
   }, [])
 
@@ -333,7 +294,7 @@ export default function OpenPlayRequests({ now }: { now: number }) {
             <RequestCard
               key={request.id}
               request={request}
-              payment={payment}
+              accounts={accounts}
               userId={profile?.id ?? ''}
               now={now}
               onChanged={load}

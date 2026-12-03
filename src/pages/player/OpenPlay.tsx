@@ -353,7 +353,7 @@ export default function OpenPlay() {
                 onClick={() => setPaymentMethod('gcash')}
                 className={choiceClass(paymentMethod === 'gcash')}
               >
-                GCash
+                Online payment
               </button>
               <button
                 type="button"

@@ -192,7 +192,7 @@ function RequestCard({
           </p>
           <p className="mt-1 text-sm text-slate-600">
             {row.paddle_rental ? 'Renting a paddle' : 'Own paddle'} ·{' '}
-            {row.payment_method === 'gcash' ? 'GCash' : 'Onsite'} ·{' '}
+            {row.payment_method === 'gcash' ? 'Online payment' : 'Onsite'} ·{' '}
             <span className="font-semibold text-navy-900">
               {formatPeso(row.amount)}
             </span>

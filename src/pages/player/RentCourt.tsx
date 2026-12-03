@@ -312,7 +312,7 @@ export default function RentCourt() {
                     onClick={() => setPaymentMethod('gcash')}
                     className={choiceClass(paymentMethod === 'gcash')}
                   >
-                    GCash
+                    Online payment
                   </button>
                   <button
                     type="button"
