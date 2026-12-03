@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { ImageUp, QrCode, Wallet } from 'lucide-react'
+import { ImageUp, Wallet } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 interface PaymentSettingsRow {
@@ -119,36 +119,26 @@ export default function PaymentSettingsSection() {
     'mt-1 w-full rounded-xl border border-slate-200 bg-cream-50 px-3 py-3 outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15'
 
   return (
-    <section>
-      <h2 className="text-xl font-bold text-navy-900">
-        Payment <span className="text-brand-gradient">settings</span>
-      </h2>
-      <p className="mt-1 text-sm text-slate-500">
-        The GCash account players pay to when they rent a court or join open
-        play.
-      </p>
+    <section className="animate-fade-up rounded-3xl border border-cream-200 bg-white p-6 shadow-sm">
+      <div className="flex items-center gap-3">
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold-400/20 text-gold-600">
+          <Wallet className="h-5 w-5" />
+        </span>
+        <div>
+          <h2 className="text-lg font-bold text-navy-900">Payment settings</h2>
+          <p className="text-sm text-slate-500">
+            The GCash account players pay to when they rent a court or join
+            open play
+          </p>
+        </div>
+      </div>
 
       {loading ? (
-        <p className="mt-4 text-slate-500">Loading...</p>
+        <p className="mt-5 text-slate-500">Loading...</p>
       ) : (
-        <div className="mt-4 grid gap-6 md:grid-cols-2">
-          <form
-            onSubmit={handleSave}
-            className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-6 shadow-sm"
-          >
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold-400/20 text-gold-600">
-                <Wallet className="h-5 w-5" />
-              </span>
-              <div>
-                <h3 className="text-lg font-bold text-navy-900">
-                  GCash account
-                </h3>
-                <p className="text-sm text-slate-500">Number and name</p>
-              </div>
-            </div>
-
-            <label className="mt-5 block text-sm font-medium text-navy-800">
+        <div className="mt-6 grid gap-8 md:grid-cols-2">
+          <form onSubmit={handleSave} className="flex flex-col">
+            <label className="block text-sm font-medium text-navy-800">
               GCash number
               <input
                 type="text"
@@ -184,26 +174,15 @@ export default function PaymentSettingsSection() {
             <button
               type="submit"
               disabled={saving}
-              className="bg-brand-gradient shadow-glow mt-6 w-full rounded-xl py-3 font-display font-bold text-navy-900 transition hover:-translate-y-0.5 hover:brightness-105 disabled:opacity-60"
+              className="bg-brand-gradient shadow-glow mt-6 w-full rounded-xl py-3 font-display font-bold text-navy-900 transition hover:-translate-y-0.5 hover:brightness-105 disabled:opacity-60 md:mt-auto"
             >
               {saving ? 'Saving...' : 'Save details'}
             </button>
           </form>
 
-          <div className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500/15 text-orange-600">
-                <QrCode className="h-5 w-5" />
-              </span>
-              <div>
-                <h3 className="text-lg font-bold text-navy-900">QR code</h3>
-                <p className="text-sm text-slate-500">
-                  Shown to players when they pay
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5 flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-cream-50">
+          <div>
+            <p className="text-sm font-medium text-navy-800">QR code</p>
+            <div className="mt-1 mx-auto flex aspect-square w-full max-w-64 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-cream-50">
               {qrUrl ? (
                 <img
                   src={qrUrl}
@@ -217,7 +196,7 @@ export default function PaymentSettingsSection() {
               )}
             </div>
 
-            <label className="mt-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-3 font-semibold text-navy-800 transition hover:border-orange-500 hover:bg-cream-50">
+            <label className="mx-auto mt-4 flex w-full max-w-64 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white py-3 font-semibold text-navy-800 transition hover:border-orange-500 hover:bg-cream-50">
               <ImageUp className="h-5 w-5 text-orange-500" />
               {uploading
                 ? 'Uploading...'
@@ -232,6 +211,9 @@ export default function PaymentSettingsSection() {
                 className="hidden"
               />
             </label>
+            <p className="mt-2 text-center text-xs text-slate-400">
+              The QR code is saved as soon as you upload it.
+            </p>
           </div>
         </div>
       )}
