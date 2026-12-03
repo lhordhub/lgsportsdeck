@@ -19,6 +19,7 @@ import DashboardHeader from '../../components/DashboardHeader'
 import PhotoTile from '../../components/PhotoTile'
 import { PickleballBall, Shuttlecock } from '../../components/SportIcons'
 import LiveClock from '../../components/LiveClock'
+import EmergencyContactsCard from '../../components/EmergencyContactsCard'
 
 interface NextGame {
   title: string
@@ -513,7 +514,7 @@ export default function PlayerHome() {
             </Link>
           </section>
         </div>
-
+        <EmergencyContactsCard />
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {tiles.map((tile) => (
             <PhotoTile key={tile.title} {...tile} />
