@@ -8,7 +8,6 @@ import PublicOnlyRoute from './components/PublicOnlyRoute'
 import SuperAdminDashboard from './pages/superadmin/SuperAdminDashboard'
 import AdminDashboard from './pages/admin/AdminDashboard'
 import AdminCourts from './pages/admin/AdminCourts'
-import PaymentSettings from './pages/admin/PaymentSettings'
 import ScheduleSettings from './pages/admin/ScheduleSettings'
 import AdminBookings from './pages/admin/AdminBookings'
 import AdminOpenPlay from './pages/admin/AdminOpenPlay'
@@ -63,14 +62,6 @@ export default function App() {
         element={
           <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
             <AdminCourts />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin/payment-settings"
-        element={
-          <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
-            <PaymentSettings />
           </ProtectedRoute>
         }
       />

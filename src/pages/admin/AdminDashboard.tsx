@@ -7,7 +7,6 @@ import {
   LayoutGrid,
   ShieldCheck,
   Users,
-  Wallet,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
@@ -101,14 +100,6 @@ const tiles: Tile[] = [
     tone: 'bg-gold-400/20 text-gold-600',
     image: '/tiles/calendar.jpg',
     badge: 'calendar',
-  },
-  {
-    title: 'Payment settings',
-    text: 'GCash number and QR code.',
-    icon: Wallet,
-    to: '/admin/payment-settings',
-    tone: 'bg-orange-500/15 text-orange-600',
-    image: '/tiles/payment.jpg',
   },
 ]
 

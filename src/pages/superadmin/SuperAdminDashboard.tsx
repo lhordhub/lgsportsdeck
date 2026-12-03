@@ -12,6 +12,7 @@ import { DonutCard, DonutChart } from '../../components/DonutChart'
 import { PickleballBall, Shuttlecock } from '../../components/SportIcons'
 import LiveClock from '../../components/LiveClock'
 import EmergencyContactsManager from '../../components/EmergencyContactsManager'
+import PaymentSettingsSection from '../../components/PaymentSettingsSection'
 
 function greetingFor(now: number) {
   if (now === 0) return 'Welcome'
@@ -164,6 +165,10 @@ export default function SuperAdminDashboard() {
         </div>
 
         <RevenueSection />
+
+        <div className="mt-8">
+          <PaymentSettingsSection />
+        </div>
 
         <div className="mt-8">
           <EmergencyContactsManager />
