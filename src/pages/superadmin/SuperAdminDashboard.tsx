@@ -11,6 +11,7 @@ import RevenueSection from '../../components/RevenueSection'
 import { DonutCard, DonutChart } from '../../components/DonutChart'
 import { PickleballBall, Shuttlecock } from '../../components/SportIcons'
 import LiveClock from '../../components/LiveClock'
+import EmergencyContactsManager from '../../components/EmergencyContactsManager'
 
 function greetingFor(now: number) {
   if (now === 0) return 'Welcome'
@@ -163,6 +164,10 @@ export default function SuperAdminDashboard() {
         </div>
 
         <RevenueSection />
+
+        <div className="mt-8">
+          <EmergencyContactsManager />
+        </div>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-2">
           <section>
