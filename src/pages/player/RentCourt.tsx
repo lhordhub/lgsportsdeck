@@ -9,6 +9,7 @@ import type { Court } from '../../types/court'
 import DashboardHeader from '../../components/DashboardHeader'
 import BackLink from '../../components/BackLink'
 import { BadmintonIcon, PickleballIcon } from '../../components/SportIcons'
+import GoogleGate from '../../components/GoogleGate'
 
 interface BusyTime {
   start_at: string
@@ -226,10 +227,11 @@ export default function RentCourt() {
             </div>
 
             <div className="mt-6 grid gap-6 lg:grid-cols-5">
+              <GoogleGate className="lg:col-span-3">
               <form
                 onSubmit={handleSubmit}
                 className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-6 shadow-sm lg:col-span-3"
-              >
+                >
                 <div className="grid gap-4 sm:grid-cols-3">
                   <label className="block text-sm font-medium text-navy-800 sm:col-span-1">
                     Date
@@ -356,7 +358,7 @@ export default function RentCourt() {
                   {submitting ? 'Sending...' : 'Send rental request'}
                 </button>
               </form>
-
+              </GoogleGate>
               <section className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-6 shadow-sm lg:col-span-2">
                 <div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500/15 text-orange-600">

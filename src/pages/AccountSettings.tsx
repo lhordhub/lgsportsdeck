@@ -18,6 +18,7 @@ import AvatarPicker from '../components/AvatarPicker'
 import ChangePasswordForm from '../components/ChangePasswordForm'
 import LinkGoogleSection from '../components/LinkGoogleSection'
 import PasskeySection from '../components/PasskeySection'
+import MyStatsCard from '../components/MyStatsCard'
 
 const roleInfo = {
   superadmin: { label: 'Super Admin', icon: Crown },
@@ -145,7 +146,9 @@ export default function AccountSettings() {
             </div>
           </div>
         </section>
-
+        <div className="mt-6">
+          <MyStatsCard variant="full" />
+        </div>
         <div className="mt-6 grid items-start gap-6 md:grid-cols-2">
           <section className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-6 shadow-sm">
             <div className="flex items-center gap-3">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Crown, Siren, Trash2, TrendingUp, Users, Wallet } from 'lucide-react'
+import { Crown, MedalIcon, Siren, Trash2, TrendingUp, Users, Wallet, CalendarClock, LayoutGrid, ScrollText, } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
@@ -15,13 +15,29 @@ import EmergencyContactsManager from '../../components/EmergencyContactsManager'
 import { DonutCard, DonutChart } from '../../components/DonutChart'
 import { PickleballBall, Shuttlecock } from '../../components/SportIcons'
 import LiveClock from '../../components/LiveClock'
+import RankingSettingsSection from '../../components/RankingSettingsSection'
+import CourtsManager from '../../components/CourtsManager'
+import ScheduleSection from '../../components/ScheduleSection'
+import CourtRulesSection from '../../components/CourtRulesSection'
 
-type TabKey = 'users' | 'revenue' | 'payment' | 'emergency'
+type TabKey =
+  | 'users'
+  | 'revenue'
+  | 'ranking'
+  | 'courts'
+  | 'schedule'
+  | 'payment'
+  | 'rules'
+  | 'emergency'
 
 const tabs: { key: TabKey; label: string; icon: LucideIcon }[] = [
   { key: 'users', label: 'Users', icon: Users },
   { key: 'revenue', label: 'Revenue', icon: TrendingUp },
+  { key: 'ranking', label: 'Ranking', icon: MedalIcon },
+  { key: 'courts', label: 'Courts', icon: LayoutGrid },
+  { key: 'schedule', label: 'Schedule & pricing', icon: CalendarClock },
   { key: 'payment', label: 'Payment settings', icon: Wallet },
+  { key: 'rules', label: 'Court rules', icon: ScrollText },
   { key: 'emergency', label: 'Emergency contacts', icon: Siren },
 ]
 
@@ -163,7 +179,7 @@ export default function SuperAdminDashboard() {
         <div
           role="tablist"
           aria-label="Super admin sections"
-          className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4"
+          className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
         >
           {tabs.map(({ key, label, icon: Icon }) => {
             const active = tab === key
@@ -294,6 +310,14 @@ export default function SuperAdminDashboard() {
               <RevenueSection />
             </>
           )}
+
+          {tab === 'ranking' && <RankingSettingsSection />}
+
+          {tab === 'courts' && <CourtsManager />}
+
+          {tab === 'schedule' && <ScheduleSection />}
+
+          {tab === 'rules' && <CourtRulesSection />}
 
           {tab === 'payment' && <PaymentSettingsSection />}
 

@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/useAuth'
 import type { PaymentAccount } from '../types/payment'
 import PaymentAccountPicker from './PaymentAccountPicker'
+import PermitQr from './PermitQr'
 
 type Status =
   | 'awaiting_payment'
@@ -22,6 +23,8 @@ interface OpenPlayRequest {
   payment_method: 'gcash' | 'onsite'
   status: Status
   receipt_path: string | null
+  permit_token: string
+  checked_in_at: string | null
 }
 
 const statusInfo: Record<Status, { label: string; chip: string }> = {
@@ -191,6 +194,18 @@ function RequestCard({
         </p>
       )}
 
+      {request.status === 'confirmed' && (
+        <PermitQr
+          kind="open_play"
+          token={request.permit_token}
+          label="Open play"
+          startAt={request.session_start}
+          endAt={request.session_end}
+          checkedInAt={request.checked_in_at}
+          now={now}
+        />
+      )}
+
       {request.status === 'awaiting_payment' &&
         request.payment_method === 'gcash' && (
           <div className="mt-4 rounded-xl border border-dashed border-orange-500/40 p-4">
@@ -247,7 +262,7 @@ export default function OpenPlayRequests({ now }: { now: number }) {
       supabase
         .from('open_play_requests')
         .select(
-          'id, session_start, session_end, paddle_rental, amount, payment_method, status, receipt_path',
+          'id, session_start, session_end, paddle_rental, amount, payment_method, status, receipt_path, permit_token, checked_in_at',
         )
         .order('session_start', { ascending: false }),
       supabase

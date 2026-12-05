@@ -7,8 +7,6 @@ import ProtectedRoute from './components/ProtectedRoute'
 import PublicOnlyRoute from './components/PublicOnlyRoute'
 import SuperAdminDashboard from './pages/superadmin/SuperAdminDashboard'
 import AdminDashboard from './pages/admin/AdminDashboard'
-import AdminCourts from './pages/admin/AdminCourts'
-import ScheduleSettings from './pages/admin/ScheduleSettings'
 import AdminBookings from './pages/admin/AdminBookings'
 import AdminOpenPlay from './pages/admin/AdminOpenPlay'
 import PlayerHome from './pages/player/PlayerHome'
@@ -18,6 +16,9 @@ import MyRentals from './pages/player/MyRentals'
 import OpenPlay from './pages/player/OpenPlay'
 import PlayerCalendar from './pages/player/PlayerCalendar'
 import PlayerDirections from './pages/player/PlayerDirections'
+import ScanPermit from './pages/admin/ScanPermit'
+import PermitCheck from './pages/admin/PermitCheck'
+import LiveBoard from './pages/LiveBoard'
 
 export default function App() {
   return (
@@ -58,22 +59,6 @@ export default function App() {
         }
       />
       <Route
-        path="/admin/courts"
-        element={
-          <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
-            <AdminCourts />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin/schedule"
-        element={
-          <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
-            <ScheduleSettings />
-          </ProtectedRoute>
-        }
-      />
-      <Route
         path="/admin/bookings"
         element={
           <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
@@ -86,6 +71,22 @@ export default function App() {
         element={
           <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
             <AdminOpenPlay />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/scan"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
+            <ScanPermit />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/permit/:token"
+        element={
+          <ProtectedRoute allowedRoles={['admin', 'superadmin']}>
+            <PermitCheck />
           </ProtectedRoute>
         }
       />
@@ -152,6 +153,14 @@ export default function App() {
         element={
           <ProtectedRoute allowedRoles={['player', 'admin', 'superadmin']}>
             <AccountSettings />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/board"
+        element={
+          <ProtectedRoute allowedRoles={['player', 'admin', 'superadmin']}>
+            <LiveBoard />
           </ProtectedRoute>
         }
       />

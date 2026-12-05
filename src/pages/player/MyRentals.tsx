@@ -9,6 +9,7 @@ import DashboardHeader from '../../components/DashboardHeader'
 import BackLink from '../../components/BackLink'
 import OpenPlayRequests from '../../components/OpenPlayRequests'
 import PaymentAccountPicker from '../../components/PaymentAccountPicker'
+import PermitQr from '../../components/PermitQr'
 
 type Status =
   | 'awaiting_payment'
@@ -30,6 +31,8 @@ interface Rental {
   receipt_path: string | null
   created_at: string
   courts: { name: string } | null
+  permit_token: string
+  checked_in_at: string | null
 }
 
 const statusInfo: Record<Status, { label: string; chip: string }> = {
@@ -209,6 +212,18 @@ function RentalCard({
 
       <Countdown rental={rental} now={now} />
 
+      {rental.status === 'confirmed' && (
+        <PermitQr
+          kind="rental"
+          token={rental.permit_token}
+          label={rental.courts?.name ?? 'Court'}
+          startAt={rental.start_at}
+          endAt={rental.end_at}
+          checkedInAt={rental.checked_in_at}
+          now={now}
+        />
+      )}
+
       {rental.status === 'awaiting_payment' &&
         rental.payment_method === 'gcash' && (
           <div className="mt-4 rounded-xl border border-dashed border-orange-500/40 p-4">
@@ -266,7 +281,7 @@ export default function MyRentals() {
       supabase
         .from('reservations')
         .select(
-          'id, start_at, end_at, hours, amount, paddle_count, sport, payment_method, status, receipt_path, created_at, courts(name)',
+          'id, start_at, end_at, hours, amount, paddle_count, sport, payment_method, status, receipt_path, created_at, permit_token, checked_in_at, courts(name)',
         )
         .order('start_at', { ascending: false }),
       supabase

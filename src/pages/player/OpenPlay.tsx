@@ -7,6 +7,7 @@ import { formatMinutes } from '../../lib/schedule'
 import type { ScheduleBlock } from '../../lib/schedule'
 import DashboardHeader from '../../components/DashboardHeader'
 import BackLink from '../../components/BackLink'
+import GoogleGate from '../../components/GoogleGate'
 
 interface Availability {
   free_courts: number
@@ -310,11 +311,11 @@ export default function OpenPlay() {
               </ul>
             )}
           </section>
-
+          <GoogleGate className="lg:col-span-2">
           <form
             onSubmit={handleSubmit}
             className="animate-fade-up h-fit rounded-2xl border border-cream-200 bg-white p-6 shadow-sm lg:col-span-2"
-          >
+            >
             <h2 className="text-lg font-bold text-navy-900">Your request</h2>
 
             {selected ? (
@@ -393,6 +394,7 @@ export default function OpenPlay() {
               {submitting ? 'Sending...' : 'Send open play request'}
             </button>
           </form>
+          </GoogleGate>
         </div>
       </main>
     </div>

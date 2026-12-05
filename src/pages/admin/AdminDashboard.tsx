@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import {
-  CalendarClock,
   CalendarDays,
   ClipboardList,
   Clock,
-  LayoutGrid,
   ShieldCheck,
   Users,
+  ScanLine,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
 import { useAuth } from '../../context/useAuth'
@@ -15,6 +15,8 @@ import DashboardHeader from '../../components/DashboardHeader'
 import PhotoTile from '../../components/PhotoTile'
 import { PickleballBall, Shuttlecock } from '../../components/SportIcons'
 import LiveClock from '../../components/LiveClock'
+import { Link } from 'react-router-dom'
+import LeaderboardCard from '../../components/LeaderboardCard'
 
 interface CourtRow {
   id: string
@@ -43,7 +45,7 @@ type BadgeKey = 'bookings' | 'open' | 'calendar'
 interface Tile {
   title: string
   text: string
-  icon: typeof LayoutGrid
+  icon: LucideIcon
   to: string
   tone: string
   image: string
@@ -56,21 +58,13 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const REFRESH_MS = 30 * 1000
 
 const tiles: Tile[] = [
-  {
-    title: 'Courts',
-    text: 'Add, edit, and activate courts.',
-    icon: LayoutGrid,
-    to: '/admin/courts',
-    tone: 'bg-gold-400/20 text-gold-600',
-    image: '/tiles/rent.jpg',
-  },
-  {
-    title: 'Schedule & pricing',
-    text: 'Weekly blocks, prices, and limits.',
-    icon: CalendarClock,
-    to: '/admin/schedule',
-    tone: 'bg-orange-500/15 text-orange-600',
-    image: '/tiles/schedule.jpg',
+    {
+    title: 'Scan permit',
+    text: "Check a renter's QR code at the door.",
+    icon: ScanLine,
+    to: '/admin/scan',
+    tone: 'bg-emerald-500/15 text-emerald-600',
+    image: '/tiles/scan.jpg',
   },
   {
     title: 'Rental bookings',
@@ -352,7 +346,7 @@ export default function AdminDashboard() {
               <p className="mt-4 text-sm text-slate-500">Checking...</p>
             ) : data.courts.length === 0 ? (
               <p className="mt-4 text-sm text-slate-500">
-                No active courts. Add one in Courts.
+                No active courts. Ask the super admin to add one.
               </p>
             ) : (
               <ul className="mt-4 space-y-3">
@@ -393,6 +387,14 @@ export default function AdminDashboard() {
                 })}
               </ul>
             )}
+
+            <Link
+              to="/board"
+              className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-gold-400/50 bg-gold-400/15 py-3 text-sm font-bold text-navy-900 transition hover:border-gold-500 hover:bg-gold-400/25"
+            >
+              <Users className="h-4 w-4 text-gold-600" />
+              Open play live board
+            </Link>
           </section>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:col-span-3">
@@ -405,6 +407,9 @@ export default function AdminDashboard() {
               />
             ))}
           </div>
+        </div>
+        <div className="mt-6">
+          <LeaderboardCard />
         </div>
       </main>
     </div>

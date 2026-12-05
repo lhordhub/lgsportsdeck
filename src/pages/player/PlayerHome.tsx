@@ -20,6 +20,8 @@ import PhotoTile from '../../components/PhotoTile'
 import { PickleballBall, Shuttlecock } from '../../components/SportIcons'
 import LiveClock from '../../components/LiveClock'
 import EmergencyContactsCard from '../../components/EmergencyContactsCard'
+import MyStatsCard from '../../components/MyStatsCard'
+import LeaderboardCard from '../../components/LeaderboardCard'
 
 interface NextGame {
   title: string
@@ -506,6 +508,13 @@ export default function PlayerHome() {
             )}
 
             <Link
+              to="/board"
+              className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-gold-400/50 bg-gold-400/15 py-3 text-sm font-bold text-navy-900 transition hover:border-gold-500 hover:bg-gold-400/25"
+            >
+              <Users className="h-4 w-4 text-gold-600" />
+              Open play live board
+            </Link>
+            <Link
               to="/player/directions"
               className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-orange-500/30 bg-orange-500/10 py-3 text-sm font-bold text-navy-900 transition hover:border-orange-500 hover:bg-orange-500/15"
             >
@@ -513,6 +522,14 @@ export default function PlayerHome() {
               Get directions to the venue
             </Link>
           </section>
+        </div>
+        <div className="mt-6 grid gap-6 lg:grid-cols-5">
+          <div className="lg:col-span-2">
+            <MyStatsCard variant="compact" />
+          </div>
+          <div className="lg:col-span-3">
+            <LeaderboardCard />
+          </div>
         </div>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {tiles.map((tile) => (
