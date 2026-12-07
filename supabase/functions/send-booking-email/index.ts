@@ -65,6 +65,14 @@ function timeText(iso: string) {
   })
 }
 
+function shortDate(iso: string) {
+  return new Date(iso).toLocaleDateString('en-PH', {
+    timeZone: 'Asia/Manila',
+    month: 'long',
+    day: 'numeric',
+  })
+}
+
 function buildEmail(input: {
   name: string
   what: string
@@ -440,8 +448,8 @@ Deno.serve(async (req) => {
       from: `LG Sports Deck <${gmailUser}>`,
       to: recipient,
       subject: isOpenPlay
-        ? 'Your open play request - LG Sports Deck'
-        : 'Your court rental request - LG Sports Deck',
+        ? `We received your open play request for ${shortDate(booking.session_start)}`
+        : `We received your ${booking.courts?.name ?? 'court'} rental request for ${shortDate(booking.start_at)}`,
       html,
       text,
     })

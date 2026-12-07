@@ -13,7 +13,7 @@ export async function sendBookingEmail(
     return 'We could not send the confirmation email, but your request was received.'
   }
   if (data?.sent === true) {
-    return 'We emailed your booking details to your linked Google account.'
+    return "We emailed your booking details to your linked Google account. If you don't see it, check your Spam folder and mark it as Not spam."
   }
   return null
 }
