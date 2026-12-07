@@ -8,6 +8,7 @@ import type { ScheduleBlock } from '../../lib/schedule'
 import DashboardHeader from '../../components/DashboardHeader'
 import BackLink from '../../components/BackLink'
 import GoogleGate from '../../components/GoogleGate'
+import { sendBookingEmail } from '../../lib/bookingEmail'
 
 interface Availability {
   free_courts: number
@@ -57,6 +58,7 @@ export default function OpenPlay() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('gcash')
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [emailNote, setEmailNote] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -128,10 +130,11 @@ export default function OpenPlay() {
     e.preventDefault()
     setError(null)
     setSuccess(null)
+    setEmailNote(null)
     if (!selected) return
 
-    setSubmitting(true)
-    const { error: insertError } = await supabase
+  setSubmitting(true)
+    const { data: created, error: insertError } = await supabase
       .from('open_play_requests')
       .insert({
         block_id: selected.id,
@@ -139,13 +142,15 @@ export default function OpenPlay() {
         paddle_rental: paddleRental,
         payment_method: paymentMethod,
       })
+      .select('id')
+      .single()
     setSubmitting(false)
 
-    if (insertError) {
+    if (insertError || !created) {
       setError(
-        insertError.code === '23505'
+        insertError?.code === '23505'
           ? 'You already have a request for this session'
-          : insertError.message,
+          : (insertError?.message ?? 'Could not send the request'),
       )
       return
     }
@@ -153,6 +158,7 @@ export default function OpenPlay() {
     setSuccess(
       `Request sent for ${formatMinutes(selected.start_minute)} to ${formatMinutes(selected.end_minute)}. Total: ${formatPeso(total)}. Complete your payment in My rentals.`,
     )
+    sendBookingEmail('open_play', created.id).then(setEmailNote)
     setSelectedId(null)
     setRefresh((r) => r + 1)
   }
@@ -383,6 +389,11 @@ export default function OpenPlay() {
             {success && (
               <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
                 {success}
+              </p>
+            )}
+            {emailNote && (
+              <p className="mt-3 rounded-lg bg-gold-400/20 px-3 py-2 text-sm text-navy-800">
+                {emailNote}
               </p>
             )}
 

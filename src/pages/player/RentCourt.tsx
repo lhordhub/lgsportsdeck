@@ -10,6 +10,7 @@ import DashboardHeader from '../../components/DashboardHeader'
 import BackLink from '../../components/BackLink'
 import { BadmintonIcon, PickleballIcon } from '../../components/SportIcons'
 import GoogleGate from '../../components/GoogleGate'
+import { sendBookingEmail } from '../../lib/bookingEmail'
 
 interface BusyTime {
   start_at: string
@@ -66,6 +67,7 @@ export default function RentCourt() {
 
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [emailNote, setEmailNote] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -146,6 +148,7 @@ export default function RentCourt() {
     e.preventDefault()
     setError(null)
     setSuccess(null)
+    setEmailNote(null)
 
     if (!court) return
     if (!date || !startTime || Number.isNaN(startMs)) {
@@ -165,23 +168,27 @@ export default function RentCourt() {
       return
     }
 
-    setSubmitting(true)
-    const { error: insertError } = await supabase.from('reservations').insert({
-      court_id: court.id,
-      start_at: new Date(startMs).toISOString(),
-      end_at: new Date(endMs).toISOString(),
-      hours: hoursNum,
-      payment_method: paymentMethod,
-      sport,
-      paddle_count: equipmentNum,
-    })
+  setSubmitting(true)
+    const { data: created, error: insertError } = await supabase
+      .from('reservations')
+      .insert({
+        court_id: court.id,
+        start_at: new Date(startMs).toISOString(),
+        end_at: new Date(endMs).toISOString(),
+        hours: hoursNum,
+        payment_method: paymentMethod,
+        sport,
+        paddle_count: equipmentNum,
+      })
+      .select('id')
+      .single()
     setSubmitting(false)
 
-    if (insertError) {
+    if (insertError || !created) {
       setError(
-        insertError.code === '23P01'
+        insertError?.code === '23P01'
           ? 'That time is already reserved'
-          : insertError.message,
+          : (insertError?.message ?? 'Could not send the request'),
       )
       return
     }
@@ -189,6 +196,7 @@ export default function RentCourt() {
     setSuccess(
       `Request sent for ${formatTime(startMs)} to ${formatTime(endMs)}. Total: ${formatPeso(total)}.`,
     )
+    sendBookingEmail('rental', created.id).then(setEmailNote)
   }
 
   const inputClass =
@@ -347,6 +355,11 @@ export default function RentCourt() {
                 {success && (
                   <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
                     {success}
+                  </p>
+                )}
+                {emailNote && (
+                  <p className="mt-3 rounded-lg bg-gold-400/20 px-3 py-2 text-sm text-navy-800">
+                    {emailNote}
                   </p>
                 )}
 

@@ -525,6 +525,18 @@
       "verify_jwt": false,
       "import_map": "./functions/username-login/deno.json",
       "entrypoint": "./functions/username-login/index.ts"
+    },
+    "smtp-test": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/smtp-test/deno.json",
+      "entrypoint": "./functions/smtp-test/index.ts"
+    },
+    "send-booking-email": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/send-booking-email/deno.json",
+      "entrypoint": "./functions/send-booking-email/index.ts"
     }
   }
 }
