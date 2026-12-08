@@ -7,7 +7,7 @@ import Avatar from './Avatar'
 import ConfirmDialog from './ConfirmDialog'
 
 const roleLabels = {
-  superadmin: 'Super Admin',
+  superadmin: 'Superuser',
   admin: 'Admin',
   player: 'Player',
 } as const
