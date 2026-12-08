@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Crown, MedalIcon, Siren, Trash2, TrendingUp, Users, Wallet, CalendarClock, LayoutGrid, ScrollText, } from 'lucide-react'
+import { Crown, MedalIcon, Siren, Trash2, TrendingUp, Users, Wallet, CalendarClock, LayoutGrid, ScrollText, Undo2,} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
@@ -19,6 +19,8 @@ import RankingSettingsSection from '../../components/RankingSettingsSection'
 import CourtsManager from '../../components/CourtsManager'
 import ScheduleSection from '../../components/ScheduleSection'
 import CourtRulesSection from '../../components/CourtRulesSection'
+import RefundsManager from '../../components/RefundsManager'
+import NotificationBadge from '../../components/NotificationBadge'
 
 type TabKey =
   | 'users'
@@ -27,6 +29,7 @@ type TabKey =
   | 'courts'
   | 'schedule'
   | 'payment'
+  | 'refunds'
   | 'rules'
   | 'emergency'
 
@@ -37,6 +40,7 @@ const tabs: { key: TabKey; label: string; icon: LucideIcon }[] = [
   { key: 'courts', label: 'Courts', icon: LayoutGrid },
   { key: 'schedule', label: 'Schedule & pricing', icon: CalendarClock },
   { key: 'payment', label: 'Payment settings', icon: Wallet },
+  { key: 'refunds', label: 'Refunds', icon: Undo2 },
   { key: 'rules', label: 'Court rules', icon: ScrollText },
   { key: 'emergency', label: 'Emergency contacts', icon: Siren },
 ]
@@ -64,6 +68,7 @@ export default function SuperAdminDashboard() {
   const [playerCount, setPlayerCount] = useState(0)
   const [loadingList, setLoadingList] = useState(true)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [pendingRefunds, setPendingRefunds] = useState(0)
 
   const requested = searchParams.get('tab')
   const tab: TabKey = tabs.some((t) => t.key === requested)
@@ -95,6 +100,28 @@ export default function SuperAdminDashboard() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadAccounts()
   }, [loadAccounts])
+  
+  useEffect(() => {
+    let cancelled = false
+
+    function loadPending() {
+      supabase
+        .from('refunds')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'pending')
+        .then(({ count }) => {
+          if (!cancelled) setPendingRefunds(count ?? 0)
+        })
+    }
+
+    loadPending()
+    const timer = setInterval(loadPending, 30 * 1000)
+
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
+  }, [])
 
   async function handleDelete(account: Profile) {
     setDeleteError(null)
@@ -179,7 +206,7 @@ export default function SuperAdminDashboard() {
         <div
           role="tablist"
           aria-label="Super admin sections"
-          className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"
+          className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3"
         >
           {tabs.map(({ key, label, icon: Icon }) => {
             const active = tab === key
@@ -190,12 +217,15 @@ export default function SuperAdminDashboard() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => selectTab(key)}
-                className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-4 font-display text-sm font-bold transition sm:text-base ${
+                className={`relative flex items-center justify-center gap-2 rounded-2xl border px-4 py-4 font-display text-sm font-bold transition sm:text-base ${
                   active
                     ? 'bg-brand-gradient shadow-glow border-transparent text-navy-900'
                     : 'border-cream-200 bg-white text-navy-800 shadow-sm hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-lg'
                 }`}
               >
+                {key === 'refunds' && pendingRefunds > 0 && (
+                  <NotificationBadge count={pendingRefunds} urgent />
+                )}
                 <Icon className="h-5 w-5 shrink-0" />
                 {label}
               </button>
@@ -320,6 +350,10 @@ export default function SuperAdminDashboard() {
           {tab === 'rules' && <CourtRulesSection />}
 
           {tab === 'payment' && <PaymentSettingsSection />}
+
+          {tab === 'refunds' && (
+            <RefundsManager onPendingCount={setPendingRefunds} />
+          )}
 
           {tab === 'emergency' && <EmergencyContactsManager />}
         </div>
