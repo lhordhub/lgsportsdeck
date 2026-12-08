@@ -93,7 +93,7 @@ const tiles = [
     image: '/tiles/calendar.jpg',
   },
   {
-    title: 'My rentals',
+    title: 'My bookings and requests',
     text: 'Track requests, payments, and games.',
     icon: Receipt,
     to: '/player/rentals',
