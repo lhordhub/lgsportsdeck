@@ -284,11 +284,7 @@ export default function OpenPlayRequests({ now }: { now: number }) {
   }, [load])
 
   return (
-    <section className="mt-10">
-      <h2 className="text-2xl font-extrabold text-navy-900">
-        Open play <span className="text-brand-gradient">requests</span>
-      </h2>
-
+      <section>
       {error && (
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
           {error}

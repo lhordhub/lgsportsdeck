@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { Clock, ImageUp, Timer } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { CalendarClock, Clock, ImageUp, Timer, Users } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
 import { useAuth } from '../../context/useAuth'
@@ -18,6 +19,8 @@ type Status =
   | 'cancelled'
   | 'rejected'
 
+type TabKey = 'rentals' | 'openplay'
+
 interface Rental {
   id: string
   start_at: string
@@ -30,9 +33,9 @@ interface Rental {
   status: Status
   receipt_path: string | null
   created_at: string
-  courts: { name: string } | null
   permit_token: string
   checked_in_at: string | null
+  courts: { name: string } | null
 }
 
 const statusInfo: Record<Status, { label: string; chip: string }> = {
@@ -271,13 +274,22 @@ function RentalCard({
 export default function MyRentals() {
   const { profile } = useAuth()
   const now = useNow()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [rentals, setRentals] = useState<Rental[]>([])
+  const [openCount, setOpenCount] = useState(0)
   const [accounts, setAccounts] = useState<PaymentAccount[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const tab: TabKey =
+    searchParams.get('tab') === 'openplay' ? 'openplay' : 'rentals'
+
+  function selectTab(next: TabKey) {
+    setSearchParams(next === 'rentals' ? {} : { tab: next }, { replace: true })
+  }
+
   const load = useCallback(async () => {
-    const [rentalsResult, accountsResult] = await Promise.all([
+    const [rentalsResult, accountsResult, openResult] = await Promise.all([
       supabase
         .from('reservations')
         .select(
@@ -290,10 +302,14 @@ export default function MyRentals() {
         .eq('is_active', true)
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: true }),
+      supabase
+        .from('open_play_requests')
+        .select('id', { count: 'exact', head: true }),
     ])
     if (rentalsResult.error) setError(rentalsResult.error.message)
     setRentals((rentalsResult.data as unknown as Rental[]) ?? [])
     setAccounts((accountsResult.data as PaymentAccount[]) ?? [])
+    setOpenCount(openResult.count ?? 0)
     setLoading(false)
   }, [])
 
@@ -301,6 +317,26 @@ export default function MyRentals() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load()
   }, [load])
+
+  const tabs: {
+    key: TabKey
+    label: string
+    icon: typeof CalendarClock
+    count: number
+  }[] = [
+    {
+      key: 'rentals',
+      label: 'Court rentals',
+      icon: CalendarClock,
+      count: rentals.length,
+    },
+    {
+      key: 'openplay',
+      label: 'Open play requests',
+      icon: Users,
+      count: openCount,
+    },
+  ]
 
   return (
     <div className="min-h-screen bg-cream-100">
@@ -312,7 +348,7 @@ export default function MyRentals() {
         <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <div className="animate-fade-up">
             <h1 className="text-3xl font-extrabold text-navy-900">
-              My <span className="text-brand-gradient">Rentals</span>
+              My <span className="text-brand-gradient">Bookings</span>
             </h1>
             <p className="mt-1 text-slate-500">
               Track your requests, payments, and game time.
@@ -331,39 +367,77 @@ export default function MyRentals() {
           )}
         </div>
 
+        <div
+          role="tablist"
+          aria-label="Choose what to show"
+          className="mt-6 grid grid-cols-2 gap-3"
+        >
+          {tabs.map(({ key, label, icon: Icon, count }) => {
+            const active = tab === key
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => selectTab(key)}
+                className={`flex flex-wrap items-center justify-center gap-2 rounded-2xl border px-3 py-4 font-display text-sm font-bold transition sm:text-base ${
+                  active
+                    ? 'bg-brand-gradient shadow-glow border-transparent text-navy-900'
+                    : 'border-cream-200 bg-white text-navy-800 shadow-sm hover:-translate-y-0.5 hover:border-orange-500/40 hover:shadow-lg'
+                }`}
+              >
+                <Icon className="h-5 w-5 shrink-0" />
+                {label}
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                    active
+                      ? 'bg-navy-900 text-gold-400'
+                      : 'bg-cream-200 text-navy-800'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
         {error && (
           <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
             {error}
           </p>
         )}
 
-        {loading ? (
-          <p className="mt-8 text-slate-500">Loading...</p>
-        ) : rentals.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-orange-500/40 bg-white p-10 text-center">
-            <p className="font-display text-lg font-bold text-navy-900">
-              No rentals yet
-            </p>
-            <p className="mt-1 text-sm text-slate-500">
-              Rent a court from the Courts page.
-            </p>
-          </div>
-        ) : (
-          <div className="mt-6 space-y-4">
-            {rentals.map((rental) => (
-              <RentalCard
-                key={rental.id}
-                rental={rental}
-                accounts={accounts}
-                userId={profile?.id ?? ''}
-                now={now}
-                onChanged={load}
-              />
-            ))}
-          </div>
-        )}
-
-        <OpenPlayRequests now={now} />
+        <div key={tab} className="animate-fade-up mt-6">
+          {tab === 'openplay' ? (
+            <OpenPlayRequests now={now} />
+          ) : loading ? (
+            <p className="text-slate-500">Loading...</p>
+          ) : rentals.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-orange-500/40 bg-white p-10 text-center">
+              <p className="font-display text-lg font-bold text-navy-900">
+                No rentals yet
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                Rent a court from the Courts page.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {rentals.map((rental) => (
+                <RentalCard
+                  key={rental.id}
+                  rental={rental}
+                  accounts={accounts}
+                  userId={profile?.id ?? ''}
+                  now={now}
+                  onChanged={load}
+                />
+              ))}
+            </div>
+          )}
+        </div>
       </main>
     </div>
   )
