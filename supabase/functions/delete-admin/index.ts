@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
     .single()
 
   if (callerProfile?.role !== 'superadmin') {
-    return json({ error: 'Only super admins can delete accounts' }, 403)
+    return json({ error: 'Only superusers can delete accounts' }, 403)
   }
 
   let payload: { user_id?: string }

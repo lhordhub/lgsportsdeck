@@ -21,7 +21,7 @@ import PasskeySection from '../components/PasskeySection'
 import MyStatsCard from '../components/MyStatsCard'
 
 const roleInfo = {
-  superadmin: { label: 'Super Admin', icon: Crown },
+  superadmin: { label: 'Superuser', icon: Crown },
   admin: { label: 'Admin', icon: ShieldCheck },
   player: { label: 'Player', icon: User },
 } as const

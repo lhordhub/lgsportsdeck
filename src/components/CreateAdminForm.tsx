@@ -75,7 +75,7 @@ export default function CreateAdminForm({ onCreated }: CreateAdminFormProps) {
         </span>
         <div>
           <h3 className="text-lg font-bold text-navy-900">Create account</h3>
-          <p className="text-sm text-slate-500">Add an admin or super admin</p>
+          <p className="text-sm text-slate-500">Add an admin or superuser</p>
         </div>
       </div>
 

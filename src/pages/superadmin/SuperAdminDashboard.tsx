@@ -218,7 +218,7 @@ export default function SuperAdminDashboard() {
                       { label: 'Players', value: playerCount, color: '#F5B301' },
                       { label: 'Admins', value: adminCount, color: '#FF6B1A' },
                       {
-                        label: 'Super admins',
+                        label: 'Superusers',
                         value: superAdminCount,
                         color: '#1A2A4A',
                       },
