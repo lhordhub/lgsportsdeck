@@ -109,13 +109,13 @@ function buildEmail(input: {
   const steps = online
     ? [
         'Pay the total amount to any of the accounts below.',
-        'Open My rentals in the app and upload a screenshot of your receipt.',
+        'Open My bookings and requests in the app and upload a screenshot of your receipt.',
         'The admin checks your payment and approves your booking.',
-        `Once approved, your QR permit appears in My rentals. ${arrival}`,
+        `Once approved, your QR permit appears in My bookings and requests. ${arrival}`,
       ]
     : [
         'Pay at the venue. The admin approves your booking once the payment is received.',
-        'After approval, your QR permit appears in My rentals.',
+        'After approval, your QR permit appears in My bookings and requests.',
         arrival,
       ]
 
@@ -155,7 +155,7 @@ function buildEmail(input: {
     .join('')
 
   const button = siteUrl
-    ? `<p style="margin:16px 0 0;"><a href="${esc(siteUrl)}/player/rentals" style="display:inline-block;background:#F5B301;color:#0B1426;font-weight:700;font-size:14px;text-decoration:none;padding:12px 22px;border-radius:10px;">Open My rentals</a></p>`
+    ? `<p style="margin:16px 0 0;"><a href="${esc(siteUrl)}/player/rentals" style="display:inline-block;background:#F5B301;color:#0B1426;font-weight:700;font-size:14px;text-decoration:none;padding:12px 22px;border-radius:10px;">Open My bookings and requests</a></p>`
     : ''
 
   const rulesHtml =

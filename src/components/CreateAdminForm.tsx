@@ -133,7 +133,7 @@ export default function CreateAdminForm({ onCreated }: CreateAdminFormProps) {
             className={inputClass}
           >
             <option value="admin">Admin</option>
-            <option value="superadmin">Super admin</option>
+            <option value="superadmin">Superuser</option>
           </select>
         </div>
       </label>

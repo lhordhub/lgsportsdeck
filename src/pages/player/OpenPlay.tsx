@@ -156,7 +156,7 @@ export default function OpenPlay() {
     }
 
     setSuccess(
-      `Request sent for ${formatMinutes(selected.start_minute)} to ${formatMinutes(selected.end_minute)}. Total: ${formatPeso(total)}. Complete your payment in My rentals.`,
+      `Request sent for ${formatMinutes(selected.start_minute)} to ${formatMinutes(selected.end_minute)}. Total: ${formatPeso(total)}. Complete your payment in My bookings and requests.`,
     )
     sendBookingEmail('open_play', created.id).then(setEmailNote)
     setSelectedId(null)

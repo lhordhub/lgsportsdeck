@@ -161,7 +161,7 @@ export default function SuperAdminDashboard() {
           <div className="relative pr-24 sm:pr-56">
             <span className="inline-flex items-center gap-2 rounded-full bg-navy-900 px-3 py-1 text-xs font-semibold text-gold-400">
               <Crown className="h-3 w-3" />
-              Super Admin
+              Superuser
             </span>
             <h1 className="mt-3 text-3xl font-extrabold text-navy-900 sm:text-4xl">
               {greetingFor(now)},{' '}
