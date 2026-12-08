@@ -11,6 +11,9 @@ import BackLink from '../../components/BackLink'
 import OpenPlayRequests from '../../components/OpenPlayRequests'
 import PaymentAccountPicker from '../../components/PaymentAccountPicker'
 import PermitQr from '../../components/PermitQr'
+import CancelBooking from '../../components/CancelBooking'
+import RefundNotice from '../../components/RefundNotice'
+import type { RefundRow } from '../../types/refund'
 
 type Status =
   | 'awaiting_payment'
@@ -109,12 +112,14 @@ function Countdown({ rental, now }: { rental: Rental; now: number }) {
 function RentalCard({
   rental,
   accounts,
+  refund,
   userId,
   now,
   onChanged,
 }: {
   rental: Rental
   accounts: PaymentAccount[]
+  refund: RefundRow | null
   userId: string
   now: number
   onChanged: () => void
@@ -267,6 +272,25 @@ function RentalCard({
           {error}
         </p>
       )}
+
+      {refund && <RefundNotice refund={refund} />}
+
+      <CancelBooking
+        target={{
+          kind: 'rental',
+          id: rental.id,
+          status: rental.status,
+          paymentMethod: rental.payment_method,
+          receiptPath: rental.receipt_path,
+          createdAt: rental.created_at,
+          startAt: rental.start_at,
+          checkedInAt: rental.checked_in_at,
+          amount: rental.amount,
+        }}
+        userId={userId}
+        now={now}
+        onChanged={onChanged}
+      />
     </div>
   )
 }
@@ -280,6 +304,7 @@ export default function MyRentals() {
   const [accounts, setAccounts] = useState<PaymentAccount[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [refunds, setRefunds] = useState<RefundRow[]>([])
 
   const tab: TabKey =
     searchParams.get('tab') === 'openplay' ? 'openplay' : 'rentals'
@@ -289,27 +314,35 @@ export default function MyRentals() {
   }
 
   const load = useCallback(async () => {
-    const [rentalsResult, accountsResult, openResult] = await Promise.all([
-      supabase
-        .from('reservations')
-        .select(
-          'id, start_at, end_at, hours, amount, paddle_count, sport, payment_method, status, receipt_path, created_at, permit_token, checked_in_at, courts(name)',
-        )
-        .order('start_at', { ascending: false }),
-      supabase
-        .from('payment_accounts')
-        .select('*')
-        .eq('is_active', true)
-        .order('sort_order', { ascending: true })
-        .order('created_at', { ascending: true }),
-      supabase
-        .from('open_play_requests')
-        .select('id', { count: 'exact', head: true }),
-    ])
+    const [rentalsResult, accountsResult, openResult, refundsResult] =
+      await Promise.all([
+        supabase
+          .from('reservations')
+          .select(
+            'id, start_at, end_at, hours, amount, paddle_count, sport, payment_method, status, receipt_path, created_at, permit_token, checked_in_at, courts(name)',
+          )
+          .order('start_at', { ascending: false }),
+        supabase
+          .from('payment_accounts')
+          .select('*')
+          .eq('is_active', true)
+          .order('sort_order', { ascending: true })
+          .order('created_at', { ascending: true }),
+        supabase
+          .from('open_play_requests')
+          .select('id', { count: 'exact', head: true }),
+        supabase
+          .from('refunds')
+          .select(
+            'id, reservation_id, open_play_request_id, amount, method, status, decision_note',
+          )
+          .not('reservation_id', 'is', null),
+      ])
     if (rentalsResult.error) setError(rentalsResult.error.message)
     setRentals((rentalsResult.data as unknown as Rental[]) ?? [])
     setAccounts((accountsResult.data as PaymentAccount[]) ?? [])
     setOpenCount(openResult.count ?? 0)
+    setRefunds((refundsResult.data as RefundRow[]) ?? [])
     setLoading(false)
   }, [])
 
@@ -430,6 +463,10 @@ export default function MyRentals() {
                   key={rental.id}
                   rental={rental}
                   accounts={accounts}
+                  refund={
+                    refunds.find((item) => item.reservation_id === rental.id) ??
+                    null
+                  }
                   userId={profile?.id ?? ''}
                   now={now}
                   onChanged={load}

@@ -6,6 +6,9 @@ import { useAuth } from '../context/useAuth'
 import type { PaymentAccount } from '../types/payment'
 import PaymentAccountPicker from './PaymentAccountPicker'
 import PermitQr from './PermitQr'
+import CancelBooking from './CancelBooking'
+import RefundNotice from './RefundNotice'
+import type { RefundRow } from '../types/refund'
 
 type Status =
   | 'awaiting_payment'
@@ -25,6 +28,7 @@ interface OpenPlayRequest {
   receipt_path: string | null
   permit_token: string
   checked_in_at: string | null
+  created_at: string
 }
 
 const statusInfo: Record<Status, { label: string; chip: string }> = {
@@ -77,16 +81,19 @@ function formatDuration(ms: number) {
 function RequestCard({
   request,
   accounts,
+  refund,
   userId,
   now,
   onChanged,
 }: {
   request: OpenPlayRequest
   accounts: PaymentAccount[]
+  refund: RefundRow | null
   userId: string
   now: number
   onChanged: () => void
 }) {
+
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -246,6 +253,25 @@ function RequestCard({
           {error}
         </p>
       )}
+
+      {refund && <RefundNotice refund={refund} />}
+
+      <CancelBooking
+        target={{
+          kind: 'open_play',
+          id: request.id,
+          status: request.status,
+          paymentMethod: request.payment_method,
+          receiptPath: request.receipt_path,
+          createdAt: request.created_at,
+          startAt: request.session_start,
+          checkedInAt: request.checked_in_at,
+          amount: request.amount,
+        }}
+        userId={userId}
+        now={now}
+        onChanged={onChanged}
+      />
     </div>
   )
 }
@@ -256,13 +282,14 @@ export default function OpenPlayRequests({ now }: { now: number }) {
   const [accounts, setAccounts] = useState<PaymentAccount[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [refunds, setRefunds] = useState<RefundRow[]>([])
 
-  const load = useCallback(async () => {
-    const [requestsResult, accountsResult] = await Promise.all([
+    const load = useCallback(async () => {
+    const [requestsResult, accountsResult, refundsResult] = await Promise.all([
       supabase
         .from('open_play_requests')
         .select(
-          'id, session_start, session_end, paddle_rental, amount, payment_method, status, receipt_path, permit_token, checked_in_at',
+          'id, session_start, session_end, paddle_rental, amount, payment_method, status, receipt_path, permit_token, checked_in_at, created_at',
         )
         .order('session_start', { ascending: false }),
       supabase
@@ -271,10 +298,17 @@ export default function OpenPlayRequests({ now }: { now: number }) {
         .eq('is_active', true)
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: true }),
+      supabase
+        .from('refunds')
+        .select(
+          'id, reservation_id, open_play_request_id, amount, method, status, decision_note',
+        )
+        .not('open_play_request_id', 'is', null),
     ])
     if (requestsResult.error) setError(requestsResult.error.message)
     setRequests((requestsResult.data as OpenPlayRequest[]) ?? [])
     setAccounts((accountsResult.data as PaymentAccount[]) ?? [])
+    setRefunds((refundsResult.data as RefundRow[]) ?? [])
     setLoading(false)
   }, [])
 
@@ -306,6 +340,10 @@ export default function OpenPlayRequests({ now }: { now: number }) {
               key={request.id}
               request={request}
               accounts={accounts}
+              refund={
+                refunds.find((item) => item.open_play_request_id === request.id) ??
+                null
+              }
               userId={profile?.id ?? ''}
               now={now}
               onChanged={load}
