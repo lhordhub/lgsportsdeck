@@ -19,9 +19,11 @@ import PlayerDirections from './pages/player/PlayerDirections'
 import ScanPermit from './pages/admin/ScanPermit'
 import PermitCheck from './pages/admin/PermitCheck'
 import LiveBoard from './pages/LiveBoard'
+import SiteFooter from './components/SiteFooter'
 
 export default function App() {
   return (
+    <>
     <Routes>
       <Route
         path="/login"
@@ -167,5 +169,7 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
+    <SiteFooter />
+    </>
   )
 }
