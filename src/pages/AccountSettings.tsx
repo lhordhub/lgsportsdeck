@@ -19,6 +19,7 @@ import ChangePasswordForm from '../components/ChangePasswordForm'
 import LinkGoogleSection from '../components/LinkGoogleSection'
 import PasskeySection from '../components/PasskeySection'
 import MyStatsCard from '../components/MyStatsCard'
+import FaceSection from '../components/FaceSection'
 
 const roleInfo = {
   superadmin: { label: 'Superuser', icon: Crown },
@@ -221,6 +222,7 @@ export default function AccountSettings() {
         <div className="mt-4 grid items-start gap-6 pb-10 md:grid-cols-2">
           <LinkGoogleSection />
           <PasskeySection />
+          <FaceSection />
         </div>
       </main>
 

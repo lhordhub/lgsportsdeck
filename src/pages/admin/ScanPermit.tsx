@@ -6,6 +6,7 @@ import { Camera, CameraOff, Keyboard } from 'lucide-react'
 import DashboardHeader from '../../components/DashboardHeader'
 import BackLink from '../../components/BackLink'
 import { extractToken } from '../../lib/permit'
+ import FaceScan from '../../components/FaceScan'
 
 export default function ScanPermit() {
   const navigate = useNavigate()
@@ -14,6 +15,7 @@ export default function ScanPermit() {
   const streamRef = useRef<MediaStream | null>(null)
   const frameRef = useRef(0)
 
+  const [faceMode, setFaceMode] = useState(false)
   const [running, setRunning] = useState(false)
   const [starting, setStarting] = useState(false)
   const [cameraError, setCameraError] = useState<string | null>(null)
@@ -140,7 +142,19 @@ export default function ScanPermit() {
           </p>
         </div>
 
-        <section className="animate-fade-up mt-6 rounded-3xl border border-cream-200 bg-white p-5 shadow-sm">
+        <button
+          type="button"
+          onClick={() => {
+            stopCamera()
+            setFaceMode(!faceMode)
+          }}
+          className="mt-4 w-full rounded-xl border border-slate-200 bg-white py-3 font-semibold text-navy-800"
+        >
+          {faceMode ? 'Use QR scanner' : 'Use face verification'}
+        </button>
+
+        {faceMode && <FaceScan />}
+        <section className={`${faceMode ? 'hidden' : ''} animate-fade-up mt-6 rounded-3xl border border-cream-200 bg-white p-5 shadow-sm`}>
           <div className="relative mx-auto aspect-square w-full max-w-md overflow-hidden rounded-3xl bg-navy-900">
             <video
               ref={videoRef}

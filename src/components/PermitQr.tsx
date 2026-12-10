@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import { CheckCircle2, Download, Ticket, TimerOff } from 'lucide-react'
 import { siteUrl } from '../lib/site'
+import { supabase } from '../lib/supabase'
 
 interface PermitQrProps {
   kind: 'rental' | 'open_play'
@@ -53,6 +54,13 @@ export default function PermitQr({
 }: PermitQrProps) {
   const [dataUrl, setDataUrl] = useState<string | null>(null)
   const text = copy[kind]
+  const [hasFace, setHasFace] = useState(false)
+  const [wantQr, setWantQr] = useState(false)
+
+  useEffect(() => {
+    supabase.from('face_profiles').select('user_id').maybeSingle()
+      .then(({ data }) => setHasFace(!!data))
+  }, [])
 
   const start = new Date(startAt).getTime()
   const end = new Date(endAt).getTime()
@@ -104,6 +112,20 @@ export default function PermitQr({
   }
 
   const tooEarly = now > 0 && now < start - EARLY_MS
+  if (hasFace && !wantQr) {
+    return (
+      <div className="mt-4 rounded-2xl border border-gold-400/50 bg-white p-4">
+        <p className="font-bold text-navy-900">Face verification ready</p>
+        <p className="text-sm text-slate-500">
+          Let the court admin scan your face. {label}, {formatTime(startAt)} to {formatTime(endAt)}.
+          Works from 30 minutes before the {text.startWord}.
+        </p>
+        <button type="button" onClick={() => setWantQr(true)} className="mt-2 text-sm font-semibold text-orange-600">
+          Show QR instead
+        </button>
+      </div>
+    )
+  }
 
   return (
     <div className="mt-4 overflow-hidden rounded-2xl border border-gold-400/50 bg-white shadow-sm">
