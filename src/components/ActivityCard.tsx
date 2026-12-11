@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
 import { Activity } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { DonutCard, DonutChart } from './DonutChart'
@@ -11,6 +12,12 @@ interface StatusRow {
 export default function ActivityCard() {
   const [segments, setSegments] = useState<DonutSegment[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  const [liveTick, setLiveTick] = useState(0)
+
+  useRealtimeRefresh(['reservations', 'open_play_requests'], () =>
+    setLiveTick((t) => t + 1),
+  )
 
   useEffect(() => {
     Promise.all([
@@ -46,7 +53,7 @@ export default function ActivityCard() {
         },
       ])
     })
-  }, [])
+  }, [liveTick])
 
   const total = segments?.reduce((sum, s) => sum + s.value, 0) ?? 0
 

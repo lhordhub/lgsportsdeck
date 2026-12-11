@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
 import type { ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Swords } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -260,6 +261,12 @@ export default function SportRevenueCard() {
   const [loadedYear, setLoadedYear] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  const [liveTick, setLiveTick] = useState(0)
+
+  useRealtimeRefresh(['reservations', 'open_play_requests'], () =>
+    setLiveTick((t) => t + 1),
+  )
+
   const loading = loadedYear !== year
 
   useEffect(() => {
@@ -275,7 +282,7 @@ export default function SportRevenueCard() {
     return () => {
       cancelled = true
     }
-  }, [year])
+  }, [year, liveTick])
 
   const monthly = (sport: 'pickleball' | 'badminton') =>
     Array.from({ length: 12 }, (_, i) =>

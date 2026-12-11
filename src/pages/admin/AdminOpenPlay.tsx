@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh'
 import {
   Check,
   Clock,
@@ -345,6 +346,10 @@ export default function AdminOpenPlay() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load()
   }, [load])
+  useRealtimeRefresh(
+    ['open_play_requests', 'profiles', 'reservations', 'courts', 'app_settings'],
+    load,
+  )
 
   const filtered = rows.filter((r) => {
     if (tab === 'pending')

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
 import {
   Banknote,
   Check,
@@ -47,7 +48,6 @@ interface PlayerInfo {
 type Tab = 'pending' | 'approved' | 'rejected'
 type Decision = 'approve' | 'reject' | null
 
-const REFRESH_MS = 30 * 1000
 
 function formatPeso(value: number) {
   return `₱${Number(value).toLocaleString('en-PH', {
@@ -352,6 +352,11 @@ export default function RefundsManager({
   const [error, setError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
 
+  useRealtimeRefresh(
+    ['refunds', 'profiles', 'reservations', 'open_play_requests'],
+    () => setReload((r) => r + 1),
+  )
+
   useEffect(() => {
     let cancelled = false
 
@@ -392,13 +397,11 @@ export default function RefundsManager({
     }
 
     load()
-    const timer = setInterval(load, REFRESH_MS)
 
-    return () => {
-      cancelled = true
-      clearInterval(timer)
-    }
-  }, [reload, onPendingCount])
+      return () => {
+        cancelled = true
+      }
+    }, [reload, onPendingCount])
 
   const counts = {
     pending: items.filter((item) => item.status === 'pending').length,

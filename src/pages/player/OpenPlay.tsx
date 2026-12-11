@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh'
 import type { FormEvent } from 'react'
 import { Clock, Users, Wallet } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
@@ -49,6 +50,12 @@ export default function OpenPlay() {
   >({})
   const [loadedKey, setLoadedKey] = useState('')
   const [refresh, setRefresh] = useState(0)
+  const [liveTick, setLiveTick] = useState(0)
+
+  useRealtimeRefresh(
+    ['open_play_requests', 'schedule_blocks', 'courts', 'app_settings'],
+    () => setLiveTick((t) => t + 1),
+  )
 
   const [openPlayPrice, setOpenPlayPrice] = useState(0)
   const [paddlePrice, setPaddlePrice] = useState(0)
@@ -71,7 +78,7 @@ export default function OpenPlay() {
         setOpenPlayPrice(Number(data?.open_play_price ?? 0))
         setPaddlePrice(Number(data?.paddle_price ?? 0))
       })
-  }, [])
+    }, [liveTick])
 
   useEffect(() => {
     if (!date) return
@@ -119,7 +126,7 @@ export default function OpenPlay() {
     return () => {
       cancelled = true
     }
-  }, [date, refresh])
+  }, [date, refresh, liveTick])
 
   const loading = loadedKey !== `${date}-${refresh}`
   const dayStartMs = new Date(`${date}T00:00:00+08:00`).getTime()

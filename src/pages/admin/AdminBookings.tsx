@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh'
 import { Check, Clock, Eye, Timer, User, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
@@ -332,6 +333,7 @@ export default function AdminBookings() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load()
   }, [load])
+  useRealtimeRefresh(['reservations', 'profiles', 'courts'], load)
 
   const filtered = bookings.filter((b) => {
     if (tab === 'pending')

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
 import {
   CalendarClock,
   CalendarDays,
@@ -40,13 +41,20 @@ export default function RevenueSection() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const [liveTick, setLiveTick] = useState(0)
+
+  useRealtimeRefresh(
+    ['reservations', 'open_play_requests', 'refunds'],
+    () => setLiveTick((t) => t + 1),
+  )
+
   useEffect(() => {
     supabase.rpc('get_revenue_summary').then(({ data, error: rpcError }) => {
       if (rpcError) setError(rpcError.message)
       setSummary((data as RevenueSummary[] | null)?.[0] ?? null)
       setLoading(false)
     })
-  }, [])
+  }, [liveTick])
 
   const periods = summary
     ? [

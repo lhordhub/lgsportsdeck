@@ -15,6 +15,7 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/useAuth'
 import type { MyStats } from '../types/stats'
 import RankBadge from './RankBadge'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
 
 interface MyStatsCardProps {
   variant?: 'full' | 'compact'
@@ -77,6 +78,11 @@ export default function MyStatsCard({ variant = 'full' }: MyStatsCardProps) {
   const [stats, setStats] = useState<MyStats | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
+  const [liveTick, setLiveTick] = useState(0)
+
+  useRealtimeRefresh(['player_stats', 'ranks'], () =>
+    setLiveTick((t) => t + 1),
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -90,7 +96,7 @@ export default function MyStatsCard({ variant = 'full' }: MyStatsCardProps) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [liveTick])
 
   useEffect(() => {
     if (!stats) return

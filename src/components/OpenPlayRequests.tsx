@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
 import type { ChangeEvent } from 'react'
 import { Clock, ImageUp, Timer } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -316,6 +317,11 @@ export default function OpenPlayRequests({ now }: { now: number }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load()
   }, [load])
+
+  useRealtimeRefresh(
+    ['open_play_requests', 'refunds', 'payment_accounts'],
+    load,
+  )
 
   return (
       <section>

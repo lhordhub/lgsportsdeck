@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
 import { Crown, Star } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/useAuth'
 import type { LeaderboardEntry } from '../types/stats'
 import Avatar from './Avatar'
 import RankBadge from './RankBadge'
-
-const REFRESH_MS = 30 * 1000
 
 function positionStyle(position: number) {
   if (position === 1) return 'bg-gold-400 text-navy-900'
@@ -20,6 +19,11 @@ export default function LeaderboardCard() {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([])
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [liveTick, setLiveTick] = useState(0)
+
+  useRealtimeRefresh(['player_stats', 'profiles', 'ranks'], () =>
+    setLiveTick((t) => t + 1),
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -36,13 +40,11 @@ export default function LeaderboardCard() {
     }
 
     load()
-    const timer = setInterval(load, REFRESH_MS)
 
-    return () => {
-      cancelled = true
-      clearInterval(timer)
-    }
-  }, [])
+      return () => {
+        cancelled = true
+      }
+    }, [liveTick])
 
   return (
     <section className="animate-fade-up h-full rounded-3xl border border-cream-200 bg-white p-5 shadow-sm">

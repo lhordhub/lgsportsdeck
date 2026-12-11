@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
 import { BarChart3, ChevronLeft, ChevronRight, TrendingUp } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { DonutCard } from './DonutChart'
@@ -330,6 +331,13 @@ export default function RevenueCharts() {
   const [loadedKey, setLoadedKey] = useState('')
   const [error, setError] = useState<string | null>(null)
 
+  const [liveTick, setLiveTick] = useState(0)
+
+  useRealtimeRefresh(
+    ['reservations', 'open_play_requests', 'refunds'],
+    () => setLiveTick((t) => t + 1),
+  )
+
   const key = `${period.year}-${period.month}`
   const loading = loadedKey !== key
 
@@ -349,7 +357,7 @@ export default function RevenueCharts() {
     return () => {
       cancelled = true
     }
-  }, [period])
+  }, [period, liveTick])
 
   function shiftMonth(delta: number) {
     setPeriod((p) => {

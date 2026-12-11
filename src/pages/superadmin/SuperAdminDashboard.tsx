@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh'
 import { useSearchParams } from 'react-router-dom'
 import { Crown, MedalIcon, Siren, Trash2, TrendingUp, Users, Wallet, CalendarClock, LayoutGrid, ScrollText, Undo2,} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -69,6 +70,9 @@ export default function SuperAdminDashboard() {
   const [loadingList, setLoadingList] = useState(true)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [pendingRefunds, setPendingRefunds] = useState(0)
+  const [liveTick, setLiveTick] = useState(0)
+
+  useRealtimeRefresh(['refunds'], () => setLiveTick((t) => t + 1))
 
   const requested = searchParams.get('tab')
   const tab: TabKey = tabs.some((t) => t.key === requested)
@@ -100,6 +104,7 @@ export default function SuperAdminDashboard() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadAccounts()
   }, [loadAccounts])
+  useRealtimeRefresh(['profiles'], loadAccounts)
   
   useEffect(() => {
     let cancelled = false
@@ -115,13 +120,11 @@ export default function SuperAdminDashboard() {
     }
 
     loadPending()
-    const timer = setInterval(loadPending, 30 * 1000)
 
-    return () => {
-      cancelled = true
-      clearInterval(timer)
-    }
-  }, [])
+      return () => {
+        cancelled = true
+      }
+    }, [liveTick])
 
   async function handleDelete(account: Profile) {
     setDeleteError(null)

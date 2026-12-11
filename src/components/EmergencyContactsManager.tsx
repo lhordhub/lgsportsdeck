@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
 import type { FormEvent } from 'react'
 import { Check, Pencil, Phone, Plus, Siren, Trash2, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
@@ -58,6 +59,8 @@ export default function EmergencyContactsManager() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadContacts()
   }, [loadContacts])
+
+  useRealtimeRefresh(['emergency_contacts'], loadContacts)
 
   async function handleAdd(e: FormEvent) {
     e.preventDefault()

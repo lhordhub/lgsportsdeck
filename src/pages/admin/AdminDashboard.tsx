@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh'
 import {
   CalendarDays,
   ClipboardList,
@@ -55,7 +56,6 @@ interface Tile {
 
 const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
-const REFRESH_MS = 30 * 1000
 
 const tiles: Tile[] = [
     {
@@ -215,6 +215,12 @@ export default function AdminDashboard() {
   const { profile } = useAuth()
   const now = useNow()
   const [data, setData] = useState<HomeData | null>(null)
+  const [liveTick, setLiveTick] = useState(0)
+
+  useRealtimeRefresh(
+    ['reservations', 'open_play_requests', 'courts', 'schedule_blocks'],
+    () => setLiveTick((t) => t + 1),
+  )
 
   useEffect(() => {
     let cancelled = false
@@ -270,13 +276,11 @@ export default function AdminDashboard() {
     }
 
     load()
-    const timer = setInterval(load, REFRESH_MS)
 
-    return () => {
-      cancelled = true
-      clearInterval(timer)
-    }
-  }, [])
+      return () => {
+        cancelled = true
+      }
+    }, [liveTick])
 
   const todaySessions = data
     ? data.events.filter(

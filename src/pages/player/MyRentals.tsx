@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh'
 import type { ChangeEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CalendarClock, Clock, ImageUp, Timer, Users } from 'lucide-react'
@@ -350,6 +351,11 @@ export default function MyRentals() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load()
   }, [load])
+  
+  useRealtimeRefresh(
+    ['reservations', 'open_play_requests', 'refunds', 'payment_accounts'],
+    load,
+  )
 
   const tabs: {
     key: TabKey

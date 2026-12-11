@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
 import { Phone, Siren } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { toTelHref } from '../lib/phone'
@@ -12,6 +13,9 @@ interface Contact {
 
 export default function EmergencyContactsCard() {
   const [contacts, setContacts] = useState<Contact[]>([])
+  const [liveTick, setLiveTick] = useState(0)
+
+  useRealtimeRefresh(['emergency_contacts'], () => setLiveTick((t) => t + 1))
 
   useEffect(() => {
     let cancelled = false
@@ -28,7 +32,7 @@ export default function EmergencyContactsCard() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [liveTick])
 
   if (contacts.length === 0) return null
 

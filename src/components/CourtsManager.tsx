@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
 import { Building2, Pencil, Plus, Sun, Trash2 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import type { Court } from '../types/court'
@@ -36,6 +37,8 @@ export default function CourtsManager() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadCourts()
   }, [loadCourts])
+
+  useRealtimeRefresh(['courts'], loadCourts)
 
   function openAdd() {
     setError(null)

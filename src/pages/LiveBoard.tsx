@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
 import { supabase } from '../lib/supabase'
 import { useNow } from '../lib/useNow'
 import { useAuth } from '../context/useAuth'
@@ -21,7 +22,6 @@ interface SessionEntry {
 
 const MANILA_OFFSET_MS = 8 * 60 * 60 * 1000
 const DAY_MS = 24 * 60 * 60 * 1000
-const REFRESH_MS = 5 * 1000
 
 function todayInManila() {
   return new Date(Date.now() + MANILA_OFFSET_MS).toISOString().slice(0, 10)
@@ -35,6 +35,17 @@ export default function LiveBoard() {
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
+  useRealtimeRefresh(
+    [
+      'open_play_sessions',
+      'open_play_matches',
+      'open_play_match_players',
+      'open_play_requests',
+      'courts',
+      'player_stats',
+    ],
+    () => setReload((r) => r + 1),
+  )
 
   const isAdmin = profile?.role === 'admin' || profile?.role === 'superadmin'
 
@@ -45,7 +56,7 @@ export default function LiveBoard() {
       .order('created_at', { ascending: true })
       .limit(2)
       .then(({ data }) => setCourts((data as OpenPlayCourt[]) ?? []))
-  }, [])
+  }, [reload])
 
   useEffect(() => {
     let cancelled = false
@@ -92,11 +103,9 @@ export default function LiveBoard() {
     }
 
     load()
-    const timer = setInterval(load, REFRESH_MS)
 
     return () => {
       cancelled = true
-      clearInterval(timer)
     }
   }, [reload])
 

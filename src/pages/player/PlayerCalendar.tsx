@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh'
 import { ChevronLeft, ChevronRight, Clock, Users } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { useNow } from '../../lib/useNow'
@@ -76,6 +77,12 @@ export default function PlayerCalendar() {
   const [courts, setCourts] = useState<CourtRow[]>([])
   const [courtId, setCourtId] = useState('all')
   const [loadedKey, setLoadedKey] = useState('')
+  const [liveTick, setLiveTick] = useState(0)
+
+  useRealtimeRefresh(
+    ['reservations', 'open_play_requests', 'schedule_blocks', 'courts'],
+    () => setLiveTick((t) => t + 1),
+  )
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -91,7 +98,7 @@ export default function PlayerCalendar() {
       .eq('is_active', true)
       .order('created_at', { ascending: true })
       .then(({ data }) => setCourts((data as CourtRow[]) ?? []))
-  }, [])
+    }, [liveTick])
 
   useEffect(() => {
     const from = new Date(`${weekStart}T00:00:00+08:00`).getTime()
@@ -112,7 +119,7 @@ export default function PlayerCalendar() {
     return () => {
       cancelled = true
     }
-  }, [weekStart])
+    }, [weekStart, liveTick])
 
   const loading = loadedKey !== weekStart
   const today =

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh'
 import { Pause, Pencil, Play, Plus, Trash2, Wallet } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import type { PaymentAccount } from '../types/payment'
@@ -31,6 +32,8 @@ export default function PaymentSettingsSection() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadAccounts()
   }, [loadAccounts])
+
+  useRealtimeRefresh(['payment_accounts'], loadAccounts)
 
   const nextOrder = accounts.reduce((max, a) => Math.max(max, a.sort_order), 0) + 1
 

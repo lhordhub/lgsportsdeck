@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -22,6 +23,7 @@ import LiveClock from '../../components/LiveClock'
 import EmergencyContactsCard from '../../components/EmergencyContactsCard'
 import MyStatsCard from '../../components/MyStatsCard'
 import LeaderboardCard from '../../components/LeaderboardCard'
+
 
 interface NextGame {
   title: string
@@ -238,6 +240,12 @@ export default function PlayerHome() {
   const { profile } = useAuth()
   const now = useNow()
   const [data, setData] = useState<HomeData | null>(null)
+  const [liveTick, setLiveTick] = useState(0)
+
+  useRealtimeRefresh(
+    ['reservations', 'open_play_requests', 'courts', 'schedule_blocks'],
+    () => setLiveTick((t) => t + 1),
+  )
 
   useEffect(() => {
     if (!profile?.id) return
@@ -329,7 +337,7 @@ export default function PlayerHome() {
     return () => {
       cancelled = true
     }
-  }, [profile?.id])
+    }, [profile?.id, liveTick])
 
   let nextText = ''
   if (data?.next && now > 0) {
