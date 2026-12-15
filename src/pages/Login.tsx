@@ -6,7 +6,6 @@ import {
   CalendarCheck,
   Eye,
   EyeOff,
-  Fingerprint,
   Lock,
   MapPin,
   Trophy,
@@ -16,6 +15,7 @@ import { setRememberMe, supabase } from '../lib/supabase'
 import { homePathFor } from '../lib/roles'
 import type { Role } from '../context/auth-context'
 import BrandLogo from '../components/BrandLogo'
+import FingerprintImageButton from '../components/FingerprintImageButton'
 
 function GoogleIcon() {
   return (
@@ -292,15 +292,10 @@ export default function Login() {
               Continue with Google
             </button>
 
-            <button
-              type="button"
+            <FingerprintImageButton
               onClick={handleFingerprintSignIn}
               disabled={loading}
-              className="mt-3 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white py-3 font-semibold text-navy-800 transition hover:border-orange-500 hover:bg-cream-50 disabled:opacity-60"
-            >
-              <Fingerprint className="h-5 w-5 text-orange-500" />
-              Sign in with fingerprint/face
-            </button>
+            />
 
             <p className="mt-6 text-center text-sm text-slate-500">
               First time here?{' '}

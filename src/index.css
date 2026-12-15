@@ -32,6 +32,7 @@
   --animate-float: float 4s ease-in-out infinite;
   --animate-spin-slow: spin 14s linear infinite;
   --animate-ring: spin 5s linear infinite;
+  --animate-slide-up: slide-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes fade-up {
     from {
@@ -62,6 +63,16 @@
     }
     50% {
       transform: translateY(-10px) rotate(6deg);
+    }
+  }
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(48px) scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
   }
 }
