@@ -23,6 +23,7 @@ import LiveClock from '../../components/LiveClock'
 import EmergencyContactsCard from '../../components/EmergencyContactsCard'
 import MyStatsCard from '../../components/MyStatsCard'
 import LeaderboardCard from '../../components/LeaderboardCard'
+import PlayerTutorial from '../../components/PlayerTutorial'
 
 
 interface NextGame {
@@ -545,6 +546,7 @@ export default function PlayerHome() {
           ))}
         </div>
         <EmergencyContactsCard />
+        <PlayerTutorial />
       </main>
     </div>
   )
