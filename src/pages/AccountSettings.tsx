@@ -34,6 +34,13 @@ export default function AccountSettings() {
   const [success, setSuccess] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [fullName, setFullName] = useState(profile?.full_name ?? '')
+  const [nameError, setNameError] = useState<string | null>(null)
+  const [nameSuccess, setNameSuccess] = useState<string | null>(null)
+  const [nameLoading, setNameLoading] = useState(false)
+
+  const canEditFullName =
+    profile?.role === 'player' || profile?.role === 'superadmin'
 
   const backPath =
     profile?.role === 'superadmin'
@@ -53,6 +60,49 @@ export default function AccountSettings() {
         year: 'numeric',
       })
     : null
+
+  async function handleFullNameSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (!profile || !canEditFullName) return
+    setNameError(null)
+    setNameSuccess(null)
+
+    const next = fullName.trim().replace(/\s+/g, ' ')
+    if (next.length < 2 || next.length > 60) {
+      setNameError('Full name must be 2-60 characters')
+      return
+    }
+    if (!/^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u.test(next)) {
+      setNameError(
+        'Full name can only have letters, spaces, periods, apostrophes and hyphens',
+      )
+      return
+    }
+    if (next === profile.full_name) {
+      setNameError('That is already your full name')
+      return
+    }
+
+    setNameLoading(true)
+    // select() returns the saved row, so an update blocked by the
+    // database is not reported as a success
+    const { data, error: updateError } = await supabase
+      .from('profiles')
+      .update({ full_name: next })
+      .eq('id', profile.id)
+      .select('full_name')
+      .maybeSingle()
+    setNameLoading(false)
+
+    if (updateError || data?.full_name !== next) {
+      setNameError(updateError?.message ?? 'Your full name was not saved')
+      return
+    }
+
+    await refreshProfile()
+    setFullName(next)
+    setNameSuccess('Full name updated')
+  }
 
   async function handleUsernameSubmit(e: FormEvent) {
     e.preventDefault()
@@ -162,16 +212,56 @@ export default function AccountSettings() {
               </div>
             </div>
 
-            <div className="mt-5">
-              <p className="text-sm font-medium text-navy-800">Full name</p>
-              <div className="mt-1 flex items-center gap-2 rounded-xl bg-cream-100 px-3 py-3 text-slate-600">
-                <Lock className="h-4 w-4 text-slate-400" />
-                {profile?.full_name ?? '-'}
+            {canEditFullName ? (
+              <form onSubmit={handleFullNameSubmit} className="mt-5">
+                <label className="block text-sm font-medium text-navy-800">
+                  Full name
+                  <div className="relative mt-1">
+                    <User className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      required
+                      maxLength={60}
+                      autoComplete="name"
+                      placeholder="Enter your full name"
+                      className="w-full rounded-xl border border-slate-200 bg-cream-50 py-3 pl-11 pr-3 outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15"
+                    />
+                  </div>
+                </label>
+
+                {nameError && (
+                  <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+                    {nameError}
+                  </p>
+                )}
+                {nameSuccess && (
+                  <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+                    {nameSuccess}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={nameLoading}
+                  className="bg-brand-gradient shadow-glow mt-4 w-full rounded-xl py-3 font-display text-base font-bold text-navy-900 transition hover:-translate-y-0.5 hover:brightness-105 disabled:opacity-60"
+                >
+                  {nameLoading ? 'Saving...' : 'Save full name'}
+                </button>
+              </form>
+            ) : (
+              <div className="mt-5">
+                <p className="text-sm font-medium text-navy-800">Full name</p>
+                <div className="mt-1 flex items-center gap-2 rounded-xl bg-cream-100 px-3 py-3 text-slate-600">
+                  <Lock className="h-4 w-4 text-slate-400" />
+                  {profile?.full_name ?? '-'}
+                </div>
+                <p className="mt-1 text-xs text-slate-400">
+                  Full name can only be set when the account is created.
+                </p>
               </div>
-              <p className="mt-1 text-xs text-slate-400">
-                Full name can only be set when the account is created.
-              </p>
-            </div>
+            )}
 
             <form onSubmit={handleUsernameSubmit}>
               <label className="mt-4 block text-sm font-medium text-navy-800">
