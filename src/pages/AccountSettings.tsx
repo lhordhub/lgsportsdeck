@@ -19,26 +19,21 @@ import ChangePasswordForm from '../components/ChangePasswordForm'
 import LinkGoogleSection from '../components/LinkGoogleSection'
 import PasskeySection from '../components/PasskeySection'
 import MyStatsCard from '../components/MyStatsCard'
+import FaceSection from '../components/FaceSection'
 
 const roleInfo = {
-  superadmin: { label: 'Super Admin', icon: Crown },
+  superadmin: { label: 'Superuser', icon: Crown },
   admin: { label: 'Admin', icon: ShieldCheck },
   player: { label: 'Player', icon: User },
 } as const
 
-const NAME_MAX = 60
-
 export default function AccountSettings() {
   const { profile, session, refreshProfile } = useAuth()
   const [username, setUsername] = useState(profile?.username ?? '')
-  const [fullName, setFullName] = useState(profile?.full_name ?? '')
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
-
-  const canEditName =
-    profile?.role === 'player' || profile?.role === 'superadmin'
 
   const backPath =
     profile?.role === 'superadmin'
@@ -59,42 +54,26 @@ export default function AccountSettings() {
       })
     : null
 
-  async function handleProfileSubmit(e: FormEvent) {
+  async function handleUsernameSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
     setSuccess(null)
-    if (!profile) return
 
-    const nextUsername = username.trim().toLowerCase()
-    const nextName = fullName.trim().replace(/\s+/g, ' ')
-    const changes: { username?: string; full_name?: string | null } = {}
-
-    if (nextUsername !== profile.username) {
-      if (!/^[a-z0-9_]{3,20}$/.test(nextUsername)) {
-        setError('Username must be 3-20 characters: letters, numbers, underscore')
-        return
-      }
-      changes.username = nextUsername
+    const next = username.trim().toLowerCase()
+    if (!/^[a-z0-9_]{3,20}$/.test(next)) {
+      setError('Username must be 3-20 characters: letters, numbers, underscore')
+      return
     }
-
-    if (canEditName && nextName !== (profile.full_name ?? '')) {
-      if (nextName.length > NAME_MAX) {
-        setError(`Full name must be ${NAME_MAX} characters or fewer`)
-        return
-      }
-      changes.full_name = nextName === '' ? null : nextName
-    }
-
-    if (Object.keys(changes).length === 0) {
-      setError('Nothing to save. Change your name or username first.')
+    if (next === profile?.username) {
+      setError('That is already your username')
       return
     }
 
     setLoading(true)
     const { error: updateError } = await supabase
       .from('profiles')
-      .update(changes)
-      .eq('id', profile.id)
+      .update({ username: next })
+      .eq('id', profile?.id ?? '')
     setLoading(false)
 
     if (updateError) {
@@ -107,13 +86,9 @@ export default function AccountSettings() {
     }
 
     await refreshProfile()
-    setUsername(nextUsername)
-    setFullName(nextName)
-    setSuccess('Profile updated')
+    setUsername(next)
+    setSuccess('Username updated')
   }
-
-  const inputClass =
-    'w-full rounded-xl border border-slate-200 bg-cream-50 py-3 pl-11 pr-3 outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15'
 
   return (
     <div className="min-h-screen bg-cream-100">
@@ -172,11 +147,9 @@ export default function AccountSettings() {
             </div>
           </div>
         </section>
-
         <div className="mt-6">
           <MyStatsCard variant="full" />
         </div>
-
         <div className="mt-6 grid items-start gap-6 md:grid-cols-2">
           <section className="animate-fade-up rounded-2xl border border-cream-200 bg-white p-6 shadow-sm">
             <div className="flex items-center gap-3">
@@ -189,41 +162,18 @@ export default function AccountSettings() {
               </div>
             </div>
 
-            <form onSubmit={handleProfileSubmit}>
-              {canEditName ? (
-                <label className="mt-5 block text-sm font-medium text-navy-800">
-                  Full name
-                  <div className="relative mt-1">
-                    <User className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="text"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      maxLength={NAME_MAX}
-                      placeholder="Your full name"
-                      autoComplete="name"
-                      className={inputClass}
-                    />
-                  </div>
-                  <span className="mt-1 block text-xs text-slate-400">
-                    Shown in your header, your booking emails, and on permits
-                    the admin scans. Leaving it empty shows your username.
-                  </span>
-                </label>
-              ) : (
-                <div className="mt-5">
-                  <p className="text-sm font-medium text-navy-800">Full name</p>
-                  <div className="mt-1 flex items-center gap-2 rounded-xl bg-cream-100 px-3 py-3 text-slate-600">
-                    <Lock className="h-4 w-4 text-slate-400" />
-                    {profile?.full_name ?? '-'}
-                  </div>
-                  <p className="mt-1 text-xs text-slate-400">
-                    An admin&apos;s full name is set by the Super Admin when the
-                    account is created.
-                  </p>
-                </div>
-              )}
+            <div className="mt-5">
+              <p className="text-sm font-medium text-navy-800">Full name</p>
+              <div className="mt-1 flex items-center gap-2 rounded-xl bg-cream-100 px-3 py-3 text-slate-600">
+                <Lock className="h-4 w-4 text-slate-400" />
+                {profile?.full_name ?? '-'}
+              </div>
+              <p className="mt-1 text-xs text-slate-400">
+                Full name can only be set when the account is created.
+              </p>
+            </div>
 
+            <form onSubmit={handleUsernameSubmit}>
               <label className="mt-4 block text-sm font-medium text-navy-800">
                 Username
                 <div className="relative mt-1">
@@ -233,7 +183,7 @@ export default function AccountSettings() {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     required
-                    className={inputClass}
+                    className="w-full rounded-xl border border-slate-200 bg-cream-50 py-3 pl-11 pr-3 outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-500/15"
                   />
                 </div>
               </label>
@@ -254,7 +204,7 @@ export default function AccountSettings() {
                 disabled={loading}
                 className="bg-brand-gradient shadow-glow mt-6 w-full rounded-xl py-3 font-display text-base font-bold text-navy-900 transition hover:-translate-y-0.5 hover:brightness-105 disabled:opacity-60"
               >
-                {loading ? 'Saving...' : 'Save profile'}
+                {loading ? 'Saving...' : 'Save username'}
               </button>
             </form>
           </section>
@@ -272,6 +222,7 @@ export default function AccountSettings() {
         <div className="mt-4 grid items-start gap-6 pb-10 md:grid-cols-2">
           <LinkGoogleSection />
           <PasskeySection />
+          <FaceSection />
         </div>
       </main>
 
